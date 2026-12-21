@@ -1,11 +1,18 @@
 import { cn } from '../../utils/cn.js'
 import Badge from './Badge.jsx'
 
-const HIGHLIGHT_CLASSES = {
-  lavender: 'decoration-lavender',
-  sky: 'decoration-sky-blue',
-  pink: 'decoration-soft-pink',
-  butter: 'decoration-butter',
+const ACCENT_CLASSES = {
+  lavender: 'heading-accent--lavender',
+  sky: 'heading-accent--sky',
+  pink: 'heading-accent--pink',
+  butter: 'heading-accent--butter',
+}
+
+const BAR_CLASSES = {
+  lavender: 'from-[#8B5CF6] to-[#EC4899]',
+  sky: 'from-[#0284C7] to-[#8B5CF6]',
+  pink: 'from-[#DB2777] to-[#8B5CF6]',
+  butter: 'from-[#F59E0B] to-[#EC4899]',
 }
 
 function SectionHeading({
@@ -34,7 +41,9 @@ function SectionHeading({
     <header
       className={cn(
         'flex flex-col gap-2',
-        isCentered ? 'items-center text-center mx-auto max-w-2xl' : 'items-start text-left',
+        isCentered
+          ? 'items-center text-center mx-auto max-w-2xl'
+          : 'items-start text-left',
         className,
       )}
     >
@@ -44,33 +53,45 @@ function SectionHeading({
         </Badge>
       ) : null}
 
-      <HeadingTag
-        id={id}
-        className={cn('font-display font-bold text-deep-purple', sizeClass)}
+      <div
+        className={cn(
+          'flex items-center gap-2.5',
+          isCentered && 'justify-center',
+        )}
       >
-        {title}
-        {highlight ? (
-          <>
-            {' '}
-            <span
-              className={cn(
-                'underline decoration-[0.22em] underline-offset-[0.14em]',
-                HIGHLIGHT_CLASSES[highlightTone] ?? HIGHLIGHT_CLASSES.lavender,
-              )}
-            >
-              {highlight}
-            </span>
-          </>
+        {!isCentered ? (
+          <span
+            aria-hidden="true"
+            className={cn(
+              'h-7 sm:h-8 w-1.5 shrink-0 rounded-full bg-gradient-to-b',
+              BAR_CLASSES[highlightTone] ?? BAR_CLASSES.lavender,
+            )}
+          />
         ) : null}
-      </HeadingTag>
+
+        <HeadingTag
+          id={id}
+          className={cn('font-display font-bold text-deep-purple', sizeClass)}
+        >
+          {title}
+          {highlight ? (
+            <>
+              {' '}
+              <span
+                className={cn(
+                  'heading-accent',
+                  ACCENT_CLASSES[highlightTone] ?? ACCENT_CLASSES.lavender,
+                )}
+              >
+                {highlight}
+              </span>
+            </>
+          ) : null}
+        </HeadingTag>
+      </div>
 
       {description ? (
-        <p
-          className={cn(
-            'text-[length:var(--text-body-lg)] leading-relaxed text-ink-muted',
-            isCentered ? 'max-w-2xl' : 'max-w-2xl',
-          )}
-        >
+        <p className="max-w-2xl text-[length:var(--text-body-lg)] leading-relaxed text-ink-muted">
           {description}
         </p>
       ) : null}

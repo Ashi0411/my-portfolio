@@ -1,155 +1,131 @@
-import {
-  BrainCircuit,
-  FolderGit2,
-  HeartHandshake,
-  Lock,
-  Palette,
-  ShieldCheck,
-  Sparkles,
-  Wallet,
-  Wrench,
-} from 'lucide-react'
+import financeLogo from '../../assets/project-finance.png'
+import studymateLogo from '../../assets/project-studymate.jpg'
+import zerotrustLogo from '../../assets/project-zerotrust.jpg'
 import { cn } from '../../utils/cn.js'
 
-const PREVIEW_CONFIG = {
+const REAL_LOGOS = {
   zerotrust: {
-    icon: ShieldCheck,
-    iconBg: 'bg-lavender',
-    label: 'zero-trust // guard',
-    chips: ['risk-device', 'auth-iam'],
+    src: zerotrustLogo,
+    frameClass: 'bg-[#0c0f1e] border-sky-blue/40',
+    imgClass: 'h-full w-full object-cover',
   },
   finance: {
-    icon: Wallet,
-    iconBg: 'bg-soft-pink',
-    label: 'finance // tracker',
-    chips: ['flutter', 'pdf-export'],
+    src: financeLogo,
+    frameClass: 'bg-white border-lavender/50',
+    imgClass: 'h-full w-full object-cover scale-[1.22]',
   },
-  portfolio: {
-    icon: Palette,
-    iconBg: 'bg-sky-blue',
-    label: 'ashi.dev // ui',
-    chips: ['bento', 'tokens'],
-  },
-  recruitment: {
-    icon: BrainCircuit,
-    iconBg: 'bg-lavender',
-    label: 'talent-ai // portal',
-    chips: ['recruiter', 'gemini-ai'],
-  },
-  smartnest: {
-    icon: HeartHandshake,
-    iconBg: 'bg-sky-blue',
-    label: 'smartnest // parent',
-    chips: ['firestore', 'trilingual'],
-  },
-  fixit: {
-    icon: Wrench,
-    iconBg: 'bg-butter',
-    label: 'fixit // marketplace',
-    chips: ['spring-boot', 'services'],
-  },
-  shakya: {
-    icon: FolderGit2,
-    iconBg: 'bg-soft-pink',
-    label: 'shakya // platform',
-    chips: ['collaborative', 'private'],
+  studymate: {
+    src: studymateLogo,
+    frameClass: 'bg-[#1f0a35] border-lavender/45',
+    imgClass: 'h-full w-full object-cover',
   },
 }
 
-/**
- * Renders either an uploaded project screenshot (project.image)
- * or a cohesive, pastel dreamy-tech visual card matched to the project.
- */
-function ProjectPreview({ project, featured = false }) {
-  if (project.image) {
-    return (
-      <div
-        className={cn(
-          'relative overflow-hidden border-deep-purple/10',
-          featured
-            ? 'h-52 sm:h-60 lg:h-full lg:border-r border-b lg:border-b-0'
-            : 'h-40 sm:h-44 border-b',
-        )}
-      >
-        <img
-          src={project.image}
-          alt={`${project.title} preview`}
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-        />
-      </div>
-    )
+function GroupLogoArtwork({ type }) {
+  switch (type) {
+    case 'recruitment':
+      return (
+        <svg viewBox="0 0 80 80" fill="none" aria-hidden="true" className="h-full w-full">
+          <defs>
+            <linearGradient id="recBg" x1="0" y1="0" x2="80" y2="80">
+              <stop offset="0%" stopColor="#6D28D9" />
+              <stop offset="55%" stopColor="#8B5CF6" />
+              <stop offset="100%" stopColor="#38BDF8" />
+            </linearGradient>
+          </defs>
+          <rect width="80" height="80" fill="url(#recBg)" />
+          <circle cx="64" cy="18" r="16" fill="#F472B6" fillOpacity="0.35" />
+          <rect x="18" y="30" width="44" height="30" rx="8" fill="#FFFDF7" />
+          <path d="M31 30V24C31 21.8 32.8 20 35 20H45C47.2 20 49 21.8 49 24V30" stroke="#FFE89A" strokeWidth="4" />
+          <path d="M40 35L42.2 42.3L49.5 44.5L42.2 46.7L40 54L37.8 46.7L30.5 44.5L37.8 42.3L40 35Z" fill="#7C3AED" />
+          <circle cx="57" cy="24" r="3.5" fill="#FFE89A" />
+        </svg>
+      )
+    case 'smartnest':
+      return (
+        <svg viewBox="0 0 80 80" fill="none" aria-hidden="true" className="h-full w-full">
+          <defs>
+            <linearGradient id="nestBg" x1="0" y1="0" x2="80" y2="80">
+              <stop offset="0%" stopColor="#38BDF8" />
+              <stop offset="55%" stopColor="#34D399" />
+              <stop offset="100%" stopColor="#FDE047" />
+            </linearGradient>
+          </defs>
+          <rect width="80" height="80" fill="url(#nestBg)" />
+          <circle cx="20" cy="18" r="14" fill="#FFFDF7" fillOpacity="0.28" />
+          <path d="M18 46C18 57 28 63 40 63C52 63 62 57 62 46H18Z" fill="#FFFDF7" stroke="#382B52" strokeWidth="2.5" strokeLinejoin="round" />
+          <circle cx="33" cy="36" r="8" fill="#FFC2DD" stroke="#382B52" strokeWidth="2.2" />
+          <circle cx="48" cy="35" r="9" fill="#FFE89A" stroke="#382B52" strokeWidth="2.2" />
+          <path d="M40 14L42 20L48 22L42 24L40 30L38 24L32 22L38 20L40 14Z" fill="#FFFDF7" />
+        </svg>
+      )
+    case 'fixit':
+      return (
+        <svg viewBox="0 0 80 80" fill="none" aria-hidden="true" className="h-full w-full">
+          <defs>
+            <linearGradient id="fixBg" x1="0" y1="0" x2="80" y2="80">
+              <stop offset="0%" stopColor="#F59E0B" />
+              <stop offset="55%" stopColor="#FB7185" />
+              <stop offset="100%" stopColor="#A78BFA" />
+            </linearGradient>
+          </defs>
+          <rect width="80" height="80" fill="url(#fixBg)" />
+          <path d="M16 38L40 18L64 38V61C64 63.2 62.2 65 60 65H20C17.8 65 16 63.2 16 61V38Z" fill="#FFFDF7" />
+          <path d="M35 54L46 43M44 37C47 34 51.5 34.5 53 38L49 42L51 44L55 40C56.5 43.5 54.5 48 50.5 48.5C48.5 48.8 46.8 48 45.5 47L36 56.5C34.8 57.7 32.8 57.7 31.6 56.5C30.4 55.3 30.4 53.3 31.6 52.1L35 54Z" stroke="#382B52" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="40" cy="27" r="3" fill="#F59E0B" />
+        </svg>
+      )
+    default:
+      return (
+        <svg viewBox="0 0 80 80" fill="none" aria-hidden="true" className="h-full w-full">
+          <defs>
+            <linearGradient id="shaBg" x1="0" y1="0" x2="80" y2="80">
+              <stop offset="0%" stopColor="#EC4899" />
+              <stop offset="50%" stopColor="#A855F7" />
+              <stop offset="100%" stopColor="#60A5FA" />
+            </linearGradient>
+          </defs>
+          <rect width="80" height="80" fill="url(#shaBg)" />
+          <rect x="18" y="20" width="22" height="22" rx="6" fill="#FFE89A" />
+          <rect x="40" y="38" width="22" height="22" rx="6" fill="#FFFDF7" />
+          <rect x="30" y="29" width="20" height="20" rx="6" fill="#A9D6FF" stroke="#382B52" strokeWidth="2.2" />
+          <circle cx="58" cy="22" r="5" fill="#FFC2DD" />
+        </svg>
+      )
   }
+}
 
-  const cfg = PREVIEW_CONFIG[project.previewType] ?? PREVIEW_CONFIG.shakya
-  const IconComp = cfg.icon
+const SIZE_CLASSES = {
+  sm: 'size-9 rounded-xl',
+  card: 'size-14 sm:size-16 rounded-2xl',
+  modal: 'size-16 sm:size-18 rounded-2xl',
+}
+
+/**
+ * Compact square project logo tile:
+ * Renders uploaded project logo images for Individual Projects
+ * and colourful custom SVG emblems for Group Projects.
+ */
+function ProjectPreview({ project, size = 'card' }) {
+  const realLogo = project.imageKey ? REAL_LOGOS[project.imageKey] : null
 
   return (
     <div
       className={cn(
-        'relative flex items-center justify-center overflow-hidden p-4 sm:p-5',
-        project.bannerClass,
-        featured
-          ? 'min-h-[12.5rem] sm:min-h-[14rem] lg:min-h-full lg:border-r border-b lg:border-b-0 border-deep-purple/10'
-          : 'min-h-[9.5rem] sm:min-h-[10.5rem] border-b border-deep-purple/10',
+        'relative shrink-0 overflow-hidden border shadow-sticker-sm transition-transform duration-200 group-hover:-rotate-3',
+        SIZE_CLASSES[size] ?? SIZE_CLASSES.card,
+        realLogo ? realLogo.frameClass : 'border-deep-purple/18 bg-lavender-soft',
       )}
     >
-      <div
-        aria-hidden="true"
-        className="bg-tech-grid pointer-events-none absolute inset-0 opacity-60"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-10 -right-10 size-28 rounded-full bg-cream/45 blur-xl"
-      />
-
-      <div
-        aria-hidden="true"
-        className="relative z-10 w-full max-w-[16rem] rounded-2xl border-[1.5px] border-[#382B52]/25 bg-[#FFFDF7]/92 p-3 text-[#382B52] shadow-bento transition-transform duration-300 group-hover:-translate-y-1"
-      >
-        <div className="flex items-center justify-between border-b border-[#382B52]/10 pb-2">
-          <div className="flex items-center gap-1.5">
-            <span className="size-2 rounded-full bg-soft-pink" />
-            <span className="size-2 rounded-full bg-butter" />
-            <span className="size-2 rounded-full bg-sky-blue" />
-          </div>
-          <span className="font-mono text-[0.62rem] font-semibold text-[#5A4D74]">
-            {cfg.label}
-          </span>
-        </div>
-
-        <div className="mt-2.5 flex items-center gap-3">
-          <div
-            className={cn(
-              'inline-flex size-11 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-[#382B52] text-[#382B52] shadow-sticker-sm',
-              cfg.iconBg,
-            )}
-          >
-            <IconComp className="size-5" />
-          </div>
-          <div className="min-w-0 flex-1 space-y-1.5">
-            <div className="h-2 w-4/5 rounded-full bg-[#382B52]/18" />
-            <div className="h-1.5 w-3/5 rounded-full bg-[#BCA5F5]/75" />
-            <div className="flex flex-wrap items-center gap-1 pt-0.5">
-              {cfg.chips.map((chip, idx) => (
-                <span
-                  key={chip}
-                  className={cn(
-                    'inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-mono text-[0.58rem] font-semibold text-[#382B52]',
-                    idx === 0 ? 'bg-[#E8F4FF]' : 'bg-[#FFF0F7]',
-                  )}
-                >
-                  {idx === 0 ? (
-                    <Lock className="size-2.5" />
-                  ) : (
-                    <Sparkles className="size-2.5" />
-                  )}
-                  {chip}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
+      {realLogo ? (
+        <img
+          src={realLogo.src}
+          alt={`${project.title} logo`}
+          className={realLogo.imgClass}
+        />
+      ) : (
+        <GroupLogoArtwork type={project.previewType} />
+      )}
     </div>
   )
 }

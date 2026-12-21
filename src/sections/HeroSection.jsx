@@ -3,16 +3,13 @@ import { motion } from 'motion/react'
 import {
   ArrowRight,
   ArrowUpRight,
-  BrainCircuit,
   Check,
   Copy,
   Download,
   Heart,
   Mail,
-  ShieldCheck,
   Sparkles,
   Star,
-  Wallet,
 } from 'lucide-react'
 import {
   CONTACT_INFO,
@@ -26,6 +23,7 @@ import {
   GitHubIcon,
   HeroVisual,
   LinkedInIcon,
+  ProjectPreview,
 } from '../components/ui/index.js'
 
 const EASE_SNAPPY = [0.22, 1, 0.36, 1]
@@ -82,23 +80,8 @@ function CornerGradCap({ className = '' }) {
 const PREVIEW_IDS = [
   'zerotrust-platform',
   'personal-finance-tracker',
-  'ai-recruitment-platform',
+  'studymate',
 ]
-
-const PREVIEW_ICON_MAP = {
-  'zerotrust-platform': {
-    Icon: ShieldCheck,
-    bg: 'bg-lavender-soft text-deep-purple',
-  },
-  'personal-finance-tracker': {
-    Icon: Wallet,
-    bg: 'bg-soft-pink-soft text-deep-purple',
-  },
-  'ai-recruitment-platform': {
-    Icon: BrainCircuit,
-    bg: 'bg-sky-blue-soft text-deep-purple',
-  },
-}
 
 function HeroSection({ onOpenCv, onSelectProject }) {
   const [copied, setCopied] = useState(false)
@@ -187,16 +170,7 @@ function HeroSection({ onOpenCv, onSelectProject }) {
                     id="hero-heading"
                     className="font-display text-2xl sm:text-[1.95rem] xl:text-[2.15rem] font-bold leading-[1.1] tracking-tight text-deep-purple"
                   >
-                    {HERO_CONTENT.headingPrefix}{' '}
-                    <span className="relative inline-block">
-                      <span className="relative z-10">
-                        {HERO_CONTENT.headingName}
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className="absolute inset-x-0 bottom-1 -z-0 h-2.5 rounded bg-lavender/75 -rotate-1"
-                      />
-                    </span>
+                    {HERO_CONTENT.headingPrefix} {HERO_CONTENT.headingName}
                   </h1>
 
                   <p className="font-display text-base sm:text-lg font-semibold text-ink-muted">
@@ -204,18 +178,28 @@ function HeroSection({ onOpenCv, onSelectProject }) {
                   </p>
 
                   <p className="text-sm sm:text-[0.94rem] leading-relaxed text-ink-muted">
-                    {HERO_CONTENT.intro}
+                    I&apos;m{' '}
+                    <strong className="rounded bg-lavender-soft px-1.5 py-0.5 font-semibold text-deep-purple">
+                      {SITE_META.displayName}
+                    </strong>
+                    , pursuing a{' '}
+                    <strong className="rounded bg-sky-blue-soft px-1.5 py-0.5 font-semibold text-deep-purple">
+                      {SITE_META.degree}
+                    </strong>{' '}
+                    — a curious, practical builder who enjoys learning new
+                    technologies, designing approachable interfaces, and
+                    collaborating on individual &amp; team projects.
                   </p>
 
                   <div className="flex flex-wrap gap-1.5 pt-0.5">
-                    {HERO_CONTENT.tags.map((tag, idx) => (
+                    {HERO_CONTENT.traits.map((trait) => (
                       <Badge
-                        key={tag}
-                        tone={idx === 0 ? 'lavender' : idx === 1 ? 'sky' : 'pink'}
+                        key={trait.label}
+                        tone={trait.tone}
                         size="sm"
-                        mono
+                        icon={<Sparkles className="size-3" />}
                       >
-                        {tag}
+                        {trait.label}
                       </Badge>
                     ))}
                   </div>
@@ -240,8 +224,98 @@ function HeroSection({ onOpenCv, onSelectProject }) {
                   </div>
                 </div>
               </div>
+            </motion.div>
 
-              {/* Quick Connect Widget Beneath Left Profile Card */}
+            {/* CENTER STAGE — Cartoon Girl Developer Illustration */}
+            <motion.div
+              initial={{ opacity: 0, y: 18, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.6, delay: 0.06, ease: EASE_SNAPPY }}
+              className="order-1 flex flex-col items-center justify-center lg:order-2 lg:col-span-4"
+            >
+              <HeroVisual />
+            </motion.div>
+
+            {/* RIGHT COLUMN — Graduation Cap Note, Projects Card & Quick Connect */}
+            <motion.div
+              initial={{ opacity: 0, x: 16 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.5, delay: 0.1, ease: EASE_SNAPPY }}
+              className="order-3 space-y-3.5 lg:col-span-4"
+            >
+              {/* Animated Graduation Cap Note Above Projects */}
+              <motion.a
+                href="#education"
+                animate={{ y: [0, -4, 0], rotate: [-0.8, 0.6, -0.8] }}
+                transition={{
+                  duration: 5.5,
+                  repeat: Infinity,
+                  ease: 'easeInOut',
+                }}
+                whileHover={{ scale: 1.02, rotate: 0 }}
+                className="relative mt-2 block rounded-2xl border-[1.5px] border-[#382B52]/30 bg-butter-soft/95 py-3 pr-4 pl-10 sm:pl-11 shadow-sticker-sm backdrop-blur-sm transition-shadow hover:shadow-sticker"
+              >
+                <CornerGradCap className="pointer-events-none absolute -top-5 -left-4 size-13 sm:size-14 -rotate-16 drop-shadow-[0_3px_0_rgba(56,43,82,0.25)]" />
+                <div className="space-y-0.5 text-xs">
+                  <p className="font-display text-sm font-bold text-deep-purple">
+                    Computer Science Undergraduate
+                  </p>
+                  <p className="text-ink-muted">at {SITE_META.university}</p>
+                </div>
+              </motion.a>
+
+              {/* Floating Projects Preview Card */}
+              <div className="surface-bento rounded-[1.5rem] border-deep-purple/16 bg-cream/95 p-4 sm:p-5 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="font-display text-base sm:text-lg font-bold text-deep-purple">
+                    Projects
+                  </h2>
+                  <span className="font-mono text-[0.7rem] text-ink-subtle">
+                    {SITE_META.logo}
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  {featuredPreview.map((project) => (
+                    <button
+                      key={project.id}
+                      type="button"
+                      onClick={() => onSelectProject(project)}
+                      className="group flex w-full items-center justify-between gap-3 rounded-xl border border-deep-purple/10 bg-cream-muted/75 p-2 text-left transition-all hover:-translate-y-0.5 hover:border-lavender hover:bg-cream cursor-pointer"
+                    >
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <ProjectPreview project={project} size="sm" />
+                        <div className="min-w-0">
+                          <p className="truncate font-display text-xs sm:text-[0.84rem] font-bold text-deep-purple">
+                            {project.title}
+                          </p>
+                          <p className="truncate font-mono text-[0.68rem] text-ink-muted">
+                            {project.techTags.slice(0, 2).join(' · ') ||
+                              project.category}
+                          </p>
+                        </div>
+                      </div>
+
+                      <ArrowUpRight
+                        className="size-4 shrink-0 text-ink-subtle transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-deep-purple"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  ))}
+                </div>
+
+                <Button
+                  href="#projects"
+                  variant="soft"
+                  size="sm"
+                  fullWidth
+                  rightIcon={<ArrowRight className="size-3.5" />}
+                >
+                  View All Projects
+                </Button>
+              </div>
+
+              {/* Quick Connect Widget Beneath Projects on Right Column */}
               <div className="surface-bento rounded-[1.35rem] border-deep-purple/15 bg-gradient-to-r from-lavender-soft/85 via-cream/95 to-soft-pink-soft/85 p-3.5 sm:p-4 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-display text-xs sm:text-sm font-bold text-deep-purple">
@@ -301,108 +375,6 @@ function HeroSection({ onOpenCv, onSelectProject }) {
                     <span>CV</span>
                   </button>
                 </div>
-              </div>
-            </motion.div>
-
-            {/* CENTER STAGE — Cartoon Girl Developer Illustration */}
-            <motion.div
-              initial={{ opacity: 0, y: 18, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.6, delay: 0.06, ease: EASE_SNAPPY }}
-              className="order-1 flex flex-col items-center justify-center lg:order-2 lg:col-span-4"
-            >
-              <HeroVisual />
-            </motion.div>
-
-            {/* RIGHT COLUMN — Animated Graduation Cap Card Above Projects Card */}
-            <motion.div
-              initial={{ opacity: 0, x: 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, delay: 0.1, ease: EASE_SNAPPY }}
-              className="order-3 space-y-4 lg:col-span-4"
-            >
-              {/* Animated Graduation Cap Note Above Projects */}
-              <motion.a
-                href="#education"
-                animate={{ y: [0, -4, 0], rotate: [-0.8, 0.6, -0.8] }}
-                transition={{
-                  duration: 5.5,
-                  repeat: Infinity,
-                  ease: 'easeInOut',
-                }}
-                whileHover={{ scale: 1.02, rotate: 0 }}
-                className="relative mt-2 block rounded-2xl border-[1.5px] border-[#382B52]/30 bg-butter-soft/95 py-3.5 pr-4 pl-10 sm:pl-11 shadow-sticker-sm backdrop-blur-sm transition-shadow hover:shadow-sticker"
-              >
-                <CornerGradCap className="pointer-events-none absolute -top-5 -left-4 size-13 sm:size-14 -rotate-16 drop-shadow-[0_3px_0_rgba(56,43,82,0.25)]" />
-                <div className="space-y-0.5 text-xs">
-                  <p className="font-display text-sm font-bold text-deep-purple">
-                    Computer Science Undergraduate
-                  </p>
-                  <p className="text-ink-muted">at {SITE_META.university}</p>
-                </div>
-              </motion.a>
-
-              {/* Floating Projects Preview Card */}
-              <div className="surface-bento rounded-[1.5rem] border-deep-purple/16 bg-cream/95 p-4 sm:p-5 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-display text-base sm:text-lg font-bold text-deep-purple">
-                    Projects
-                  </h2>
-                  <span className="font-mono text-[0.7rem] text-ink-subtle">
-                    {SITE_META.logo}
-                  </span>
-                </div>
-
-                <div className="space-y-2">
-                  {featuredPreview.map((project) => {
-                    const iconMeta = PREVIEW_ICON_MAP[project.id] ?? {
-                      Icon: Sparkles,
-                      bg: 'bg-lavender-soft text-deep-purple',
-                    }
-                    const IconComp = iconMeta.Icon
-
-                    return (
-                      <button
-                        key={project.id}
-                        type="button"
-                        onClick={() => onSelectProject(project)}
-                        className="group flex w-full items-center justify-between gap-3 rounded-xl border border-deep-purple/10 bg-cream-muted/75 p-2.5 text-left transition-all hover:-translate-y-0.5 hover:border-lavender hover:bg-cream cursor-pointer"
-                      >
-                        <div className="flex min-w-0 items-center gap-2.5">
-                          <span
-                            className={`inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-deep-purple/12 ${iconMeta.bg}`}
-                          >
-                            <IconComp className="size-4" aria-hidden="true" />
-                          </span>
-                          <div className="min-w-0">
-                            <p className="truncate font-display text-xs sm:text-[0.84rem] font-bold text-deep-purple">
-                              {project.title}
-                            </p>
-                            <p className="truncate font-mono text-[0.68rem] text-ink-muted">
-                              {project.techTags.slice(0, 2).join(' · ') ||
-                                project.category}
-                            </p>
-                          </div>
-                        </div>
-
-                        <ArrowUpRight
-                          className="size-4 shrink-0 text-ink-subtle transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-deep-purple"
-                          aria-hidden="true"
-                        />
-                      </button>
-                    )
-                  })}
-                </div>
-
-                <Button
-                  href="#projects"
-                  variant="soft"
-                  size="sm"
-                  fullWidth
-                  rightIcon={<ArrowRight className="size-3.5" />}
-                >
-                  View All Projects
-                </Button>
               </div>
             </motion.div>
           </div>

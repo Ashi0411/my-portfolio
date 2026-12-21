@@ -1,6 +1,13 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { ArrowUpRight, Eye, FolderGit2, User, Users } from 'lucide-react'
+import {
+  ArrowUpRight,
+  Eye,
+  FolderGit2,
+  Smartphone,
+  User,
+  Users,
+} from 'lucide-react'
 import { PROJECTS } from '../data/portfolio.js'
 import {
   Badge,
@@ -19,79 +26,94 @@ const FILTERS = [
 ]
 
 function ProjectCard({ project, onSelect }) {
+  const isCollabPersonal =
+    project.id === 'zerotrust-platform' && project.ownershipLabel
+
   return (
     <motion.article
       whileHover={{ y: -3 }}
       transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-      className="surface-bento group flex h-full flex-col overflow-hidden transition-shadow hover:shadow-bento-hover"
+      className="surface-bento group flex h-full flex-col justify-between gap-3 p-4 transition-shadow hover:shadow-bento-hover"
     >
-      <ProjectPreview project={project} />
+      <div className="space-y-2.5">
+        {/* Compact Logo + Title Header */}
+        <div className="flex items-center gap-3">
+          <ProjectPreview project={project} size="card" />
 
-      <div className="flex flex-1 flex-col justify-between gap-3 p-4">
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-1.5">
-            <Badge tone={project.tone} variant="sticker" size="sm" mono>
-              {project.ownershipLabel}
-            </Badge>
+          <div className="min-w-0 flex-1 space-y-1">
+            {isCollabPersonal ? (
+              <Badge tone="lavender" size="sm" mono>
+                {project.ownershipLabel}
+              </Badge>
+            ) : project.platformBadge ? (
+              <Badge
+                tone={project.tone}
+                size="sm"
+                mono
+                icon={<Smartphone className="size-3" />}
+              >
+                {project.platformBadge}
+              </Badge>
+            ) : null}
+            <h4 className="font-display text-sm sm:text-[0.98rem] font-bold leading-snug text-deep-purple">
+              {project.title}
+            </h4>
+            <p className="text-xs leading-snug text-ink-muted line-clamp-2">
+              {project.description}
+            </p>
           </div>
+        </div>
 
-          <h4 className="font-display text-base sm:text-[1.05rem] font-bold leading-snug text-deep-purple">
-            {project.title}
-          </h4>
+        {/* Concise Tech Tags */}
+        {project.techTags.length > 0 ? (
+          <div className="flex flex-wrap gap-1">
+            {project.techTags.slice(0, 3).map((tag) => (
+              <Badge key={tag} tone="neutral" size="sm" mono>
+                {tag}
+              </Badge>
+            ))}
+          </div>
+        ) : null}
+      </div>
 
-          <p className="text-xs leading-relaxed text-ink-muted">
-            {project.description}
-          </p>
+      {/* Compact Action Footer */}
+      <div className="flex items-center justify-between gap-2 border-t border-deep-purple/10 pt-2.5">
+        <div className="flex items-center gap-1.5">
+          {project.githubUrl ? (
+            <Button
+              href={project.githubUrl}
+              target="_blank"
+              variant="secondary"
+              size="sm"
+              leftIcon={<GitHubIcon className="size-3.5" />}
+              rightIcon={<ArrowUpRight className="size-3.5" />}
+            >
+              GitHub
+            </Button>
+          ) : null}
 
-          {project.techTags.length > 0 ? (
-            <div className="flex flex-wrap gap-1 pt-0.5">
-              {project.techTags.map((tag) => (
-                <Badge key={tag} tone="neutral" size="sm" mono>
-                  {tag}
-                </Badge>
-              ))}
-            </div>
+          {project.secondaryGithubUrl ? (
+            <Button
+              href={project.secondaryGithubUrl}
+              target="_blank"
+              variant="ghost"
+              size="sm"
+              leftIcon={<FolderGit2 className="size-3.5" />}
+            >
+              {project.secondaryGithubLabel || 'Web'}
+            </Button>
           ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-deep-purple/10 pt-2.5">
-          <div className="flex items-center gap-1.5">
-            {project.githubUrl ? (
-              <Button
-                href={project.githubUrl}
-                target="_blank"
-                variant="secondary"
-                size="sm"
-                leftIcon={<GitHubIcon className="size-3.5" />}
-                rightIcon={<ArrowUpRight className="size-3.5" />}
-              >
-                GitHub
-              </Button>
-            ) : null}
-
-            {project.secondaryGithubUrl ? (
-              <Button
-                href={project.secondaryGithubUrl}
-                target="_blank"
-                variant="ghost"
-                size="sm"
-                leftIcon={<FolderGit2 className="size-3.5" />}
-              >
-                {project.secondaryGithubLabel || 'Web'}
-              </Button>
-            ) : null}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onSelect(project)}
-            aria-label={`View quick overview for ${project.title}`}
-            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-ink-muted transition-colors hover:bg-lavender-soft hover:text-deep-purple cursor-pointer"
-          >
-            <Eye className="size-3.5" aria-hidden="true" />
-            <span>Overview</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => onSelect(project)}
+          aria-label={`Quick info for ${project.title}`}
+          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-ink-muted transition-colors hover:bg-lavender-soft hover:text-deep-purple cursor-pointer"
+        >
+          <Eye className="size-3.5" aria-hidden="true" />
+          <span>Info</span>
+        </button>
       </div>
     </motion.article>
   )
@@ -112,7 +134,7 @@ function FeaturedProjectsSection({ onSelectProject }) {
       aria-labelledby="projects-heading"
       className="scroll-mt-24 py-[var(--space-section-y)]"
     >
-      <div className="universe-container space-y-5">
+      <div className="universe-container space-y-4">
         <Reveal>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <SectionHeading
@@ -124,7 +146,6 @@ function FeaturedProjectsSection({ onSelectProject }) {
               highlightTone="lavender"
             />
 
-            {/* Clean Filter Tabs — No Project Counts */}
             <div
               role="tablist"
               aria-label="Filter projects by category"
@@ -165,9 +186,9 @@ function FeaturedProjectsSection({ onSelectProject }) {
           </div>
         </Reveal>
 
-        {/* Individual Projects (3-Column Row) */}
+        {/* Individual Projects (Compact 3-Column Row) */}
         {showIndividual ? (
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <div className="flex items-center gap-2">
               <span className="inline-flex size-6 items-center justify-center rounded-lg border border-deep-purple/15 bg-lavender-soft text-deep-purple">
                 <User className="size-3.5" aria-hidden="true" />
@@ -191,9 +212,9 @@ function FeaturedProjectsSection({ onSelectProject }) {
           </div>
         ) : null}
 
-        {/* Group Projects (Compact 2x2 Grid) */}
+        {/* Group Projects (Compact 2x2 / 4-Column Row) */}
         {showGroup ? (
-          <div className="space-y-3 pt-1">
+          <div className="space-y-2.5 pt-1">
             <div className="flex items-center gap-2">
               <span className="inline-flex size-6 items-center justify-center rounded-lg border border-deep-purple/15 bg-sky-blue-soft text-deep-purple">
                 <Users className="size-3.5" aria-hidden="true" />

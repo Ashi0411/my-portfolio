@@ -1,4 +1,3 @@
-export { default as AboutPreviewSection } from './AboutPreviewSection.jsx'
 export { default as BeyondClassroomSection } from './BeyondClassroomSection.jsx'
 export { default as ContactSection } from './ContactSection.jsx'
 export { default as EducationSection } from './EducationSection.jsx'

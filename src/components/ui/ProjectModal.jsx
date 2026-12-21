@@ -53,30 +53,31 @@ function ProjectModal({ project, onClose }) {
               <X className="size-4" aria-hidden="true" />
             </button>
 
-            <ProjectPreview project={project} />
+            <div className="space-y-4 p-5">
+              <div className="flex items-start gap-3.5 pr-8">
+                <ProjectPreview project={project} size="modal" />
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Badge tone={project.tone} variant="sticker" size="sm" mono>
+                      {project.ownershipLabel}
+                    </Badge>
+                    <Badge tone="neutral" size="sm" mono>
+                      {project.category}
+                    </Badge>
+                  </div>
 
-            <div className="space-y-3.5 p-5">
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge tone={project.tone} variant="sticker" size="sm" mono>
-                    {project.ownershipLabel}
-                  </Badge>
-                  <Badge tone="neutral" size="sm" mono>
-                    {project.category}
-                  </Badge>
+                  <h3
+                    id="project-modal-title"
+                    className="font-display text-lg sm:text-xl font-bold text-deep-purple"
+                  >
+                    {project.title}
+                  </h3>
                 </div>
-
-                <h3
-                  id="project-modal-title"
-                  className="font-display text-xl font-bold text-deep-purple"
-                >
-                  {project.title}
-                </h3>
-
-                <p className="text-sm leading-relaxed text-ink-muted">
-                  {project.description}
-                </p>
               </div>
+
+              <p className="text-sm leading-relaxed text-ink-muted">
+                {project.description}
+              </p>
 
               <div className="rounded-xl border border-deep-purple/10 bg-cream-muted/75 px-3.5 py-2.5 text-xs">
                 <span className="font-mono text-[0.66rem] uppercase tracking-wider text-ink-subtle">

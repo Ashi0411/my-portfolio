@@ -16,7 +16,6 @@ export const SITE_META = {
 
 export const NAV_LINKS = [
   { label: 'Home', href: '#home', id: 'home' },
-  { label: 'About', href: '#about', id: 'about' },
   { label: 'Interests', href: '#interests', id: 'interests' },
   { label: 'Projects', href: '#projects', id: 'projects' },
   { label: 'Skills', href: '#skills', id: 'skills' },
@@ -38,66 +37,57 @@ export const HERO_CONTENT = {
   subheading: 'Aspiring IT Professional',
   degree: 'BSc (Hons) in Computer Science',
   intro:
-    'Computer Science undergraduate passionate about technology, building practical solutions, and exploring modern IT fields.',
-  tags: ['#ComputerScience', '#NSBM', '#ITExplorer'],
-  primaryCta: { label: 'Explore Projects', href: '#projects' },
-  secondaryCta: { label: "Let's Connect", href: '#contact' },
-}
-
-export const ABOUT_ME = {
-  eyebrow: 'ABOUT ME',
-  title: 'Curious mind,',
-  highlight: 'practical builder.',
-  summary:
-    'I am Savishka Ashinshana — a Computer Science undergraduate at NSBM Green University who enjoys learning new technologies, crafting approachable interfaces, and collaborating on real-world individual and team projects.',
+    'A curious, practical builder pursuing a BSc (Hons) in Computer Science — passionate about learning new technologies, designing approachable interfaces, and collaborating on real-world projects.',
   traits: [
     { label: 'Fast Learner', tone: 'lavender' },
     { label: 'Team Collaborator', tone: 'sky' },
     { label: 'Detail Oriented', tone: 'pink' },
   ],
+  primaryCta: { label: 'Explore Projects', href: '#projects' },
+  secondaryCta: { label: "Let's Connect", href: '#contact' },
 }
 
 export const CAREER_INTERESTS = [
   {
-    id: 'cybersecurity-engineer',
-    title: 'Cybersecurity Engineer',
-    icon: 'ShieldCheck',
-    tone: 'pink',
-    cardClass:
-      'bg-gradient-to-br from-soft-pink-soft via-cream/95 to-lavender-soft/35 border-soft-pink/65',
-    note: 'Security-by-design, risk awareness & zero-trust systems.',
-  },
-  {
-    id: 'full-stack-developer',
-    title: 'Full Stack Developer',
-    icon: 'Code2',
-    tone: 'lavender',
-    cardClass:
-      'bg-gradient-to-br from-lavender-soft via-cream/95 to-sky-blue-soft/35 border-lavender/65',
-    note: 'End-to-end web & mobile applications from UI to API.',
-  },
-  {
     id: 'devops-engineer',
     title: 'DevOps Engineer',
-    icon: 'Workflow',
+    icon: 'devops',
     tone: 'sky',
     cardClass:
       'bg-gradient-to-br from-sky-blue-soft via-cream/95 to-lavender-soft/35 border-sky-blue/70',
     note: 'CI/CD automation, containers & streamlined delivery.',
   },
   {
+    id: 'full-stack-developer',
+    title: 'Full Stack Developer',
+    icon: 'fullstack',
+    tone: 'lavender',
+    cardClass:
+      'bg-gradient-to-br from-lavender-soft via-cream/95 to-sky-blue-soft/35 border-lavender/65',
+    note: 'End-to-end web & mobile applications from UI to API.',
+  },
+  {
     id: 'qa-engineer',
     title: 'QA Engineer',
-    icon: 'FlaskConical',
+    icon: 'qa',
     tone: 'butter',
     cardClass:
       'bg-gradient-to-br from-butter-soft via-cream/95 to-soft-pink-soft/35 border-butter/85',
     note: 'Structured testing, API checks & dependable quality.',
   },
   {
+    id: 'cybersecurity-engineer',
+    title: 'Cybersecurity Engineer',
+    icon: 'cybersecurity',
+    tone: 'pink',
+    cardClass:
+      'bg-gradient-to-br from-soft-pink-soft via-cream/95 to-lavender-soft/35 border-soft-pink/65',
+    note: 'Security-by-design, risk awareness & zero-trust systems.',
+  },
+  {
     id: 'uiux-designer',
     title: 'UI/UX Designer',
-    icon: 'Palette',
+    icon: 'uiux',
     tone: 'pink',
     cardClass:
       'bg-gradient-to-br from-soft-pink-soft via-cream/95 to-butter-soft/40 border-soft-pink/70',
@@ -106,7 +96,7 @@ export const CAREER_INTERESTS = [
   {
     id: 'ai-ml-engineer',
     title: 'AI / Machine Learning Engineer',
-    icon: 'BrainCircuit',
+    icon: 'aiml',
     tone: 'lavender',
     cardClass:
       'bg-gradient-to-br from-lavender-soft via-cream/95 to-soft-pink-soft/35 border-lavender/65',
@@ -115,7 +105,7 @@ export const CAREER_INTERESTS = [
   {
     id: 'cloud-infra-engineer',
     title: 'Cloud & IT Infrastructure Engineer',
-    icon: 'Server',
+    icon: 'cloud',
     tone: 'sky',
     cardClass:
       'bg-gradient-to-br from-sky-blue-soft via-cream/95 to-butter-soft/35 border-sky-blue/70',
@@ -128,18 +118,16 @@ export const PROJECTS = [
   {
     id: 'zerotrust-platform',
     type: 'individual',
-    ownershipLabel: 'Personal Project | Collaborative Contributions',
+    ownershipLabel: 'Personal | Collaborative',
     title: 'ZeroTrust Security Platform',
     category: 'Cybersecurity',
     tone: 'lavender',
     previewType: 'zerotrust',
-    image: '',
-    bannerClass:
-      'bg-gradient-to-br from-lavender/50 via-lavender-soft to-sky-blue-soft/85',
+    imageKey: 'zerotrust',
     description:
-      'Enterprise Zero Trust security platform with collaborative feature branch development.',
+      'Enterprise Zero Trust security platform with collaborative feature branches.',
     role: 'Repository Creator & Architecture Documentation',
-    techTags: ['Zero Trust', 'Security Design', 'Git'],
+    techTags: ['Zero Trust', 'Security', 'Git'],
     githubUrl: 'https://github.com/Ashi0411/ZeroTrust',
     secondaryGithubUrl: '',
     liveUrl: '',
@@ -148,38 +136,35 @@ export const PROJECTS = [
     id: 'personal-finance-tracker',
     type: 'individual',
     ownershipLabel: 'Personal Project',
+    platformBadge: 'Mobile App',
     title: 'Personal Finance Tracker',
-    category: 'Mobile & Web',
+    category: 'Mobile App',
     tone: 'pink',
     previewType: 'finance',
-    image: '',
-    bannerClass:
-      'bg-gradient-to-br from-soft-pink/50 via-soft-pink-soft to-butter-soft/80',
+    imageKey: 'finance',
     description:
-      'Budgeting, savings goals, bilingual UI, and PDF/CSV statement exports across Flutter & web.',
+      'Mobile app for budgeting, savings goals, bilingual UI, and PDF/CSV exports.',
     role: 'Solo Developer',
-    techTags: ['Flutter', 'Dart', 'PHP', 'MySQL'],
+    techTags: ['Flutter', 'Dart', 'Provider'],
     githubUrl: 'https://github.com/Ashi0411/personal-finance-tracker_mobile',
-    secondaryGithubUrl: 'https://github.com/Ashi0411/personal-finance-tracker',
-    secondaryGithubLabel: 'Web Repo',
+    secondaryGithubUrl: '',
     liveUrl: '',
   },
   {
-    id: 'personal-portfolio-website',
+    id: 'studymate',
     type: 'individual',
     ownershipLabel: 'Personal Project',
-    title: 'Personal Portfolio Website',
-    category: 'Frontend & UI/UX',
+    platformBadge: 'Mobile App',
+    title: 'StudyMate',
+    category: 'Mobile App',
     tone: 'sky',
-    previewType: 'portfolio',
-    image: '',
-    bannerClass:
-      'bg-gradient-to-br from-sky-blue/50 via-sky-blue-soft to-lavender-soft/80',
+    previewType: 'studymate',
+    imageKey: 'studymate',
     description:
-      'Responsive Bento & pastel digital identity with light/dark themes and accessible UI tokens.',
-    role: 'Solo Designer & Developer',
-    techTags: ['React', 'Vite', 'Tailwind CSS', 'Motion'],
-    githubUrl: 'https://github.com/Ashi0411',
+      'Mobile app for university study planning, lecture tracking, and GPA management.',
+    role: 'Solo Developer',
+    techTags: ['TypeScript', 'React Native', 'Supabase'],
+    githubUrl: 'https://github.com/Ashi0411/StudyMate-University-Learning-Companion',
     secondaryGithubUrl: '',
     liveUrl: '',
   },
@@ -189,17 +174,15 @@ export const PROJECTS = [
     id: 'ai-recruitment-platform',
     type: 'group',
     ownershipLabel: 'Group Project',
-    title: 'AI Recruitment Platform (TalentAI)',
+    title: 'AI Recruitment Platform',
     category: 'Full-Stack & AI',
     tone: 'lavender',
     previewType: 'recruitment',
-    image: '',
-    bannerClass:
-      'bg-gradient-to-br from-lavender/45 via-sky-blue-soft to-cream',
+    imageKey: null,
     description:
-      'Full-stack recruitment platform with AI-assisted screening and role-based portals.',
+      'Recruitment platform with AI-assisted screening and role portals.',
     role: 'Recruiter Portal, API Service & Backend Setup',
-    techTags: ['ASP.NET Core', 'Angular', 'TypeScript', 'MySQL'],
+    techTags: ['ASP.NET Core', 'Angular', 'MySQL'],
     githubUrl: 'https://github.com/Lakshan994/AI-Recruitment-Platform',
     secondaryGithubUrl: '',
     liveUrl: '',
@@ -212,13 +195,11 @@ export const PROJECTS = [
     category: 'Mobile & AI',
     tone: 'sky',
     previewType: 'smartnest',
-    image: '',
-    bannerClass:
-      'bg-gradient-to-br from-sky-blue/50 via-butter-soft/75 to-lavender-soft/75',
+    imageKey: null,
     description:
-      'Trilingual preschool management and AI growth companion connecting educators and parents.',
+      'Trilingual preschool management and AI growth companion app.',
     role: 'Parent Module Firebase & Firestore Integration',
-    techTags: ['Flutter', 'Dart', 'Firebase', 'Gemini AI'],
+    techTags: ['Flutter', 'Firebase', 'Gemini AI'],
     githubUrl: 'https://github.com/Y-Udayanga/SmartNest',
     secondaryGithubUrl: '',
     liveUrl: '',
@@ -231,13 +212,11 @@ export const PROJECTS = [
     category: 'Web Marketplace',
     tone: 'butter',
     previewType: 'fixit',
-    image: '',
-    bannerClass:
-      'bg-gradient-to-br from-butter/55 via-soft-pink-soft/75 to-lavender-soft/70',
+    imageKey: null,
     description:
-      'Home service marketplace connecting customers, verified providers, and admins.',
+      'Home service marketplace connecting customers and providers.',
     role: 'Backend Services, DTOs, Exception Handling & Home Page',
-    techTags: ['Java', 'Spring Boot', 'JavaScript', 'HTML/CSS'],
+    techTags: ['Java', 'Spring Boot', 'JavaScript'],
     githubUrl: 'https://github.com/mchithna/SpringBoot_WebApp',
     secondaryGithubUrl: '',
     liveUrl: '',
@@ -250,9 +229,7 @@ export const PROJECTS = [
     category: 'Collaborative Web',
     tone: 'pink',
     previewType: 'shakya',
-    image: '',
-    bannerClass:
-      'bg-gradient-to-br from-soft-pink/45 via-lavender-soft/75 to-cream',
+    imageKey: null,
     description: 'Collaborative group platform repository.',
     role: 'Contribution details to be confirmed',
     techTags: [],
@@ -332,37 +309,43 @@ export const CERTIFICATIONS = [
     id: 'ml-algorithms',
     title: 'Machine Learning Algorithms',
     issuer: 'UniAthena / Cambridge',
+    iconType: 'ml',
     tone: 'lavender',
   },
   {
     id: 'artificial-intelligence',
     title: 'Artificial Intelligence',
     issuer: 'UniAthena',
+    iconType: 'ai',
     tone: 'sky',
   },
   {
     id: 'python-uom',
     title: 'Python',
-    issuer: 'University of Moratuwa CODL',
+    issuer: 'University of Moratuwa Open Learning',
+    iconType: 'python',
     tone: 'butter',
   },
   {
     id: 'data-viz-python',
     title: 'Data Visualization with Python',
     issuer: 'Certified Course',
+    iconType: 'dataviz',
     tone: 'pink',
   },
   {
     id: 'web-design',
     title: 'Web Design',
     issuer: 'Certified Course',
-    tone: 'lavender',
+    iconType: 'webdesign',
+    tone: 'sky',
   },
   {
     id: 'project-management',
     title: 'Project Management',
     issuer: 'Certified Course',
-    tone: 'sky',
+    iconType: 'pm',
+    tone: 'butter',
   },
 ]
 

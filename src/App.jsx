@@ -6,7 +6,6 @@ import UniverseBackground from './components/layout/UniverseBackground.jsx'
 import { BackToTop, CvModal, ProjectModal } from './components/ui/index.js'
 import { useTheme } from './hooks/useTheme.js'
 import {
-  AboutPreviewSection,
   BeyondClassroomSection,
   ContactSection,
   EducationSection,
@@ -42,7 +41,6 @@ function App() {
             onOpenCv={() => setCvOpen(true)}
             onSelectProject={setSelectedProject}
           />
-          <AboutPreviewSection />
           <ExploreWorldSection />
           <FeaturedProjectsSection onSelectProject={setSelectedProject} />
           <TechnicalSkillsSection />

@@ -177,6 +177,45 @@
   border-color: #382b52;
 }
 
+/* Distinct, underline-free gradient highlights for section headings (Light & Dark) */
+.heading-accent {
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.heading-accent--lavender {
+  background-image: linear-gradient(100deg, #6d28d9 0%, #a855f7 55%, #ec4899 100%);
+}
+
+.heading-accent--sky {
+  background-image: linear-gradient(100deg, #0369a1 0%, #3b82f6 55%, #7c3aed 100%);
+}
+
+.heading-accent--pink {
+  background-image: linear-gradient(100deg, #be185d 0%, #ec4899 55%, #7c3aed 100%);
+}
+
+.heading-accent--butter {
+  background-image: linear-gradient(100deg, #b45309 0%, #db2777 60%, #7c3aed 100%);
+}
+
+[data-theme="dark"] .heading-accent--lavender {
+  background-image: linear-gradient(100deg, #c4b5fd 0%, #e879f9 55%, #f9a8d4 100%);
+}
+
+[data-theme="dark"] .heading-accent--sky {
+  background-image: linear-gradient(100deg, #7dd3fc 0%, #93c5fd 55%, #c4b5fd 100%);
+}
+
+[data-theme="dark"] .heading-accent--pink {
+  background-image: linear-gradient(100deg, #f9a8d4 0%, #f472b6 55%, #c4b5fd 100%);
+}
+
+[data-theme="dark"] .heading-accent--butter {
+  background-image: linear-gradient(100deg, #fde68a 0%, #f9a8d4 60%, #c4b5fd 100%);
+}
+
 /* Reference-inspired dreamy pastel browser/scrapbook hero window stage */
 .hero-window-stage {
   position: relative;
