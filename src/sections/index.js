@@ -1,0 +1,8 @@
+export { default as AboutPreviewSection } from './AboutPreviewSection.jsx'
+export { default as BeyondClassroomSection } from './BeyondClassroomSection.jsx'
+export { default as ContactSection } from './ContactSection.jsx'
+export { default as EducationSection } from './EducationSection.jsx'
+export { default as ExploreWorldSection } from './ExploreWorldSection.jsx'
+export { default as FeaturedProjectsSection } from './FeaturedProjectsSection.jsx'
+export { default as HeroSection } from './HeroSection.jsx'
+export { default as TechnicalSkillsSection } from './TechnicalSkillsSection.jsx'

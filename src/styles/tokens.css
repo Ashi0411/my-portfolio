@@ -1,0 +1,142 @@
+/* ==========================================================================
+   Creative Digital Universe — Design Tokens
+   Tailwind CSS v4 @theme definitions + light/dark semantic CSS variables
+   ========================================================================== */
+
+@theme {
+  /* Core Palette */
+  --color-lavender: #bca5f5;
+  --color-lavender-soft: #efe9fd;
+  --color-sky-blue: #a9d6ff;
+  --color-sky-blue-soft: #e8f4ff;
+  --color-soft-pink: #ffc2dd;
+  --color-soft-pink-soft: #fff0f7;
+  --color-butter: #ffe89a;
+  --color-butter-soft: #fff8de;
+  --color-cream: #fffdf7;
+  --color-cream-muted: #f7f3e8;
+  --color-deep-purple: #382b52;
+  --color-deep-purple-hover: #291e3e;
+
+  /* Accessible Ink Scale */
+  --color-ink: #382b52;
+  --color-ink-muted: #5a4d74;
+  --color-ink-subtle: #6d6188;
+
+  /* Typography Families */
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Border Radius Scale */
+  --radius-xs: 0.375rem;
+  --radius-sm: 0.625rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-bento: 1.5rem;
+  --radius-pill: 9999px;
+
+  /* Elevation & Tactile Scrapbook Shadows */
+  --shadow-bento:
+    0 1px 2px rgba(56, 43, 82, 0.05),
+    0 12px 30px -14px rgba(56, 43, 82, 0.14);
+  --shadow-bento-hover:
+    0 2px 6px rgba(56, 43, 82, 0.07),
+    0 20px 40px -14px rgba(56, 43, 82, 0.2);
+  --shadow-sticker: 3px 3px 0px rgba(56, 43, 82, 0.9);
+  --shadow-sticker-sm: 2px 2px 0px rgba(56, 43, 82, 0.85);
+  --shadow-glow-lavender: 0 12px 28px -10px rgba(188, 165, 245, 0.65);
+}
+
+:root {
+  color-scheme: light;
+
+  /* Semantic Color Variables (Light Mode — Dreamy Pastel Cream) */
+  --surface-canvas: var(--color-cream);
+  --surface-elevated: rgba(255, 253, 247, 0.9);
+  --surface-subtle: var(--color-cream-muted);
+  --surface-inverse: var(--color-deep-purple);
+
+  --text-primary: var(--color-ink);
+  --text-secondary: var(--color-ink-muted);
+  --text-tertiary: var(--color-ink-subtle);
+  --text-on-dark: var(--color-cream);
+
+  --border-subtle: rgba(56, 43, 82, 0.11);
+  --border-medium: rgba(56, 43, 82, 0.18);
+  --border-strong: rgba(56, 43, 82, 0.32);
+
+  /* Focus Ring */
+  --ring-focus: var(--color-deep-purple);
+  --ring-focus-halo: rgba(188, 165, 245, 0.55);
+
+  /* Fluid Typography Scale — Compact & Balanced Hierarchy */
+  --text-display-xl: clamp(2.1rem, 1.45rem + 2.5vw, 3.35rem);
+  --text-display-lg: clamp(1.5rem, 1.18rem + 1.35vw, 2.2rem);
+  --text-display-md: clamp(1.18rem, 1.04rem + 0.6vw, 1.5rem);
+  --text-body-lg: clamp(0.95rem, 0.92rem + 0.18vw, 1.04rem);
+  --text-body-md: 0.9375rem;
+  --text-label-sm: 0.75rem;
+
+  /* Compact Responsive Spacing Tokens — Full-Width Screen Utilization */
+  --space-container-max: 82rem;
+  --space-container-px: clamp(1rem, 2.4vw, 2.25rem);
+  --space-section-y: clamp(1.25rem, 2.2vw, 2rem);
+  --space-bento-gap: clamp(0.75rem, 1.15vw, 1rem);
+  --space-card-pad: clamp(1rem, 1.6vw, 1.35rem);
+
+  /* Semantic Radii */
+  --radius-card: var(--radius-bento);
+  --radius-control: var(--radius-md);
+  --radius-badge: var(--radius-pill);
+
+  /* Motion & Transitions */
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration-base: 240ms;
+}
+
+/* Dreamy Twilight Dark Mode — Preserves Pastel Identity & High Contrast */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-cream: #191326;
+  --color-cream-muted: #241c36;
+  --color-deep-purple: #f6f2ff;
+  --color-deep-purple-hover: #e5dbff;
+
+  --color-ink: #f6f2ff;
+  --color-ink-muted: #c8bede;
+  --color-ink-subtle: #a79bc3;
+
+  --color-lavender-soft: #2e2447;
+  --color-sky-blue-soft: #1d2d44;
+  --color-soft-pink-soft: #3a2339;
+  --color-butter-soft: #362e1e;
+
+  --surface-canvas: #151022;
+  --surface-elevated: rgba(31, 24, 48, 0.88);
+  --surface-subtle: #241c36;
+  --surface-inverse: #bca5f5;
+
+  --text-primary: #f6f2ff;
+  --text-secondary: #c8bede;
+  --text-tertiary: #a79bc3;
+  --text-on-dark: #191326;
+
+  --border-subtle: rgba(188, 165, 245, 0.16);
+  --border-medium: rgba(188, 165, 245, 0.28);
+  --border-strong: rgba(188, 165, 245, 0.44);
+
+  --ring-focus: #bca5f5;
+  --ring-focus-halo: rgba(169, 214, 255, 0.35);
+
+  --shadow-bento:
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 14px 32px -14px rgba(0, 0, 0, 0.55);
+  --shadow-bento-hover:
+    0 4px 12px rgba(0, 0, 0, 0.4),
+    0 20px 42px -14px rgba(188, 165, 245, 0.22);
+  --shadow-sticker: 3px 3px 0px rgba(188, 165, 245, 0.42);
+  --shadow-sticker-sm: 2px 2px 0px rgba(188, 165, 245, 0.38);
+}

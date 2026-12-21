@@ -1,0 +1,274 @@
+/* ==========================================================================
+   Creative Digital Universe — Decorative CSS Backgrounds & Surfaces
+   Subtle Bento Grid + Digital Scrapbook + Dreamy Tech (Light & Dark)
+   ========================================================================== */
+
+.bg-universe-canvas {
+  position: relative;
+  background-color: var(--surface-canvas);
+  background-image:
+    radial-gradient(
+      46rem 34rem at 10% 6%,
+      rgba(188, 165, 245, 0.24) 0%,
+      rgba(188, 165, 245, 0) 68%
+    ),
+    radial-gradient(
+      44rem 34rem at 92% 10%,
+      rgba(169, 214, 255, 0.26) 0%,
+      rgba(169, 214, 255, 0) 68%
+    ),
+    radial-gradient(
+      38rem 30rem at 86% 86%,
+      rgba(255, 194, 221, 0.2) 0%,
+      rgba(255, 194, 221, 0) 66%
+    ),
+    radial-gradient(
+      34rem 28rem at 14% 84%,
+      rgba(255, 232, 154, 0.22) 0%,
+      rgba(255, 232, 154, 0) 66%
+    );
+}
+
+[data-theme="dark"] .bg-universe-canvas {
+  background-image:
+    radial-gradient(
+      44rem 32rem at 10% 6%,
+      rgba(188, 165, 245, 0.14) 0%,
+      rgba(188, 165, 245, 0) 68%
+    ),
+    radial-gradient(
+      42rem 32rem at 92% 12%,
+      rgba(169, 214, 255, 0.12) 0%,
+      rgba(169, 214, 255, 0) 68%
+    ),
+    radial-gradient(
+      38rem 30rem at 86% 86%,
+      rgba(255, 194, 221, 0.1) 0%,
+      rgba(255, 194, 221, 0) 66%
+    ),
+    radial-gradient(
+      34rem 28rem at 14% 84%,
+      rgba(255, 232, 154, 0.08) 0%,
+      rgba(255, 232, 154, 0) 66%
+    );
+}
+
+.bg-dot-matrix {
+  background-image: radial-gradient(
+    rgba(56, 43, 82, 0.11) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+}
+
+[data-theme="dark"] .bg-dot-matrix {
+  background-image: radial-gradient(
+    rgba(188, 165, 245, 0.14) 1px,
+    transparent 1px
+  );
+}
+
+.bg-tech-grid {
+  background-image:
+    linear-gradient(to right, rgba(56, 43, 82, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 43, 82, 0.045) 1px, transparent 1px);
+  background-size: 38px 38px;
+}
+
+[data-theme="dark"] .bg-tech-grid {
+  background-image:
+    linear-gradient(to right, rgba(188, 165, 245, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(188, 165, 245, 0.07) 1px, transparent 1px);
+}
+
+.universe-orb {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  filter: blur(72px);
+  opacity: 0.3;
+  will-change: transform;
+}
+
+[data-theme="dark"] .universe-orb {
+  opacity: 0.16;
+}
+
+.universe-orb--lavender {
+  background: radial-gradient(circle, #bca5f5 0%, rgba(188, 165, 245, 0) 70%);
+}
+
+.universe-orb--sky {
+  background: radial-gradient(circle, #a9d6ff 0%, rgba(169, 214, 255, 0) 70%);
+}
+
+.universe-orb--pink {
+  background: radial-gradient(circle, #ffc2dd 0%, rgba(255, 194, 221, 0) 70%);
+}
+
+.universe-orb--butter {
+  background: radial-gradient(circle, #ffe89a 0%, rgba(255, 232, 154, 0) 70%);
+}
+
+@keyframes universe-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) scale(1.03);
+  }
+}
+
+.universe-orb--drift {
+  animation: universe-drift 14s ease-in-out infinite;
+}
+
+.surface-bento {
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-bento);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition:
+    transform var(--duration-base) var(--ease-snappy),
+    box-shadow var(--duration-base) var(--ease-snappy),
+    border-color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease;
+}
+
+.surface-bento--interactive:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-medium);
+  box-shadow: var(--shadow-bento-hover);
+}
+
+.surface-scrapbook {
+  background-color: var(--color-cream);
+  border: 1.5px solid var(--border-medium);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sticker-sm);
+}
+
+.bg-scrapbook-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(56, 43, 82, 0.04) 0,
+    rgba(56, 43, 82, 0.04) 2px,
+    transparent 2px,
+    transparent 10px
+  );
+}
+
+[data-theme="dark"] .bg-scrapbook-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(188, 165, 245, 0.05) 0,
+    rgba(188, 165, 245, 0.05) 2px,
+    transparent 2px,
+    transparent 10px
+  );
+}
+
+/* Ensure crisp dark ink on bright pastel stickers even in dark mode */
+.sticker-ink {
+  color: #382b52;
+  border-color: #382b52;
+}
+
+/* Reference-inspired dreamy pastel browser/scrapbook hero window stage */
+.hero-window-stage {
+  position: relative;
+  border-radius: 1.75rem;
+  border: 1.5px solid rgba(188, 165, 245, 0.55);
+  background:
+    radial-gradient(
+      42rem 26rem at 50% 62%,
+      rgba(188, 165, 245, 0.24) 0%,
+      rgba(188, 165, 245, 0) 70%
+    ),
+    radial-gradient(
+      26rem 20rem at 15% 20%,
+      rgba(255, 194, 221, 0.28) 0%,
+      rgba(255, 194, 221, 0) 70%
+    ),
+    radial-gradient(
+      28rem 22rem at 86% 24%,
+      rgba(169, 214, 255, 0.3) 0%,
+      rgba(169, 214, 255, 0) 70%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 253, 247, 0.92) 0%,
+      rgba(247, 242, 255, 0.86) 58%,
+      rgba(239, 233, 253, 0.78) 100%
+    );
+  box-shadow:
+    0 2px 6px rgba(56, 43, 82, 0.06),
+    0 24px 60px -22px rgba(56, 43, 82, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+[data-theme="dark"] .hero-window-stage {
+  border-color: rgba(188, 165, 245, 0.28);
+  background:
+    radial-gradient(
+      42rem 26rem at 50% 62%,
+      rgba(188, 165, 245, 0.18) 0%,
+      rgba(188, 165, 245, 0) 70%
+    ),
+    radial-gradient(
+      26rem 20rem at 15% 20%,
+      rgba(255, 194, 221, 0.12) 0%,
+      rgba(255, 194, 221, 0) 70%
+    ),
+    radial-gradient(
+      28rem 22rem at 86% 24%,
+      rgba(169, 214, 255, 0.14) 0%,
+      rgba(169, 214, 255, 0) 70%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(31, 24, 48, 0.92) 0%,
+      rgba(25, 19, 38, 0.9) 100%
+    );
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.35),
+    0 24px 60px -22px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(188, 165, 245, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .universe-orb--drift {
+    animation: none;
+  }
+
+  .surface-bento,
+  .surface-bento--interactive:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* Clean Print Support for the Printable CV View */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-cv-sheet,
+  #printable-cv-sheet * {
+    visibility: visible;
+  }
+  #printable-cv-sheet {
+    position: fixed;
+    inset: 0;
+    background: #ffffff !important;
+    color: #1f1730 !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 1.5rem !important;
+  }
+}

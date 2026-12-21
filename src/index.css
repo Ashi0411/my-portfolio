@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+@import "./styles/backgrounds.css";
+
+@layer base {
+  html {
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100svh;
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+    font-size: var(--text-body-md);
+    line-height: 1.65;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    color: var(--text-primary);
+    letter-spacing: -0.025em;
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: var(--font-mono);
+  }
+
+  ::selection {
+    background-color: var(--color-lavender);
+    color: var(--color-deep-purple);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--ring-focus-halo);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* Layout container utility using design system spacing tokens */
+.universe-container {
+  width: 100%;
+  max-width: var(--space-container-max);
+  margin-inline: auto;
+  padding-inline: var(--space-container-px);
+}
