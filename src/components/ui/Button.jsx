@@ -2,15 +2,15 @@ import { cn } from '../../utils/cn.js'
 
 const VARIANT_CLASSES = {
   primary:
-    'bg-deep-purple text-cream border border-deep-purple shadow-bento hover:bg-deep-purple-hover hover:-translate-y-0.5 hover:shadow-glow-lavender active:translate-y-0',
+    'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] border border-[var(--btn-primary-border)] shadow-bento hover:bg-[var(--btn-primary-hover)] hover:border-[var(--btn-primary-hover)] hover:-translate-y-0.5 hover:shadow-glow-lavender active:translate-y-0',
   secondary:
-    'bg-cream/90 text-deep-purple border border-deep-purple/20 shadow-bento hover:bg-cream hover:border-deep-purple/40 hover:-translate-y-0.5 hover:shadow-bento-hover active:translate-y-0',
+    'bg-[var(--btn-secondary-bg)] text-deep-purple border border-[var(--btn-secondary-border)] shadow-bento hover:bg-[var(--btn-secondary-hover)] hover:border-[var(--btn-secondary-hover-border)] hover:-translate-y-0.5 hover:shadow-bento-hover active:translate-y-0',
   accent:
-    'bg-lavender text-[#382B52] border-[1.5px] border-[#382B52] shadow-sticker-sm hover:bg-butter hover:-translate-y-0.5 hover:shadow-sticker active:translate-y-0',
+    'bg-[var(--btn-accent-bg)] text-[var(--btn-accent-text)] border-[1.5px] border-[var(--btn-accent-border)] shadow-sticker-sm hover:bg-[var(--btn-accent-hover)] hover:-translate-y-0.5 hover:shadow-sticker active:translate-y-0',
   soft:
-    'bg-lavender-soft text-deep-purple border border-lavender/50 hover:bg-lavender/45 hover:border-lavender active:bg-lavender/60',
+    'bg-[var(--btn-soft-bg)] text-deep-purple border border-[var(--btn-soft-border)] hover:bg-[var(--btn-soft-hover)] hover:border-lavender active:bg-[var(--btn-soft-hover)]',
   ghost:
-    'bg-transparent text-deep-purple border border-transparent hover:bg-deep-purple/8 active:bg-deep-purple/12',
+    'bg-transparent text-deep-purple border border-transparent hover:bg-deep-purple/10 active:bg-deep-purple/15',
 }
 
 const SIZE_CLASSES = {

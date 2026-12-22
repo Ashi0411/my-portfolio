@@ -154,7 +154,7 @@ function TechnicalSkillsSection() {
                   whileHover={{ y: -3 }}
                   transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                   className={cn(
-                    'group relative h-full overflow-hidden rounded-[var(--radius-bento)] border p-4 sm:p-5 shadow-bento transition-shadow hover:shadow-bento-hover space-y-3',
+                    'dark-card-surface group relative h-full overflow-hidden rounded-[var(--radius-bento)] border p-4 sm:p-5 shadow-bento transition-all hover:shadow-bento-hover space-y-3',
                     theme.card,
                   )}
                 >
@@ -174,7 +174,7 @@ function TechnicalSkillsSection() {
                   <div className="relative z-10 flex items-center gap-3 pt-0.5">
                     <span
                       className={cn(
-                        'inline-flex size-10 shrink-0 items-center justify-center rounded-xl border shadow-sticker-sm transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-6',
+                        'dark-elevated-tile inline-flex size-10 shrink-0 items-center justify-center rounded-xl border shadow-sticker-sm transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-6',
                         theme.iconBox,
                       )}
                     >
@@ -194,7 +194,7 @@ function TechnicalSkillsSection() {
                       >
                         <span
                           className={cn(
-                            'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-xs font-medium transition-colors',
+                            'dark-skill-pill inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-xs font-medium transition-colors',
                             theme.pill,
                           )}
                         >

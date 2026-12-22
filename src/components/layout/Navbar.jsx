@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Menu, Moon, Sparkles, Sun, X } from 'lucide-react'
+import { Menu, Moon, Sun, X } from 'lucide-react'
+import brandLogo from '../../assets/brand-logo.png'
 import { useActiveSection } from '../../hooks/useActiveSection.js'
 import { usePortfolioData } from '../../hooks/usePortfolioData.js'
 import { cn } from '../../utils/cn.js'
@@ -40,7 +41,7 @@ function Navbar({ theme, onToggleTheme }) {
       <div className="mx-auto max-w-[var(--space-container-max)]">
         <div
           className={cn(
-            'relative flex h-14 items-center justify-between gap-2.5 rounded-2xl sm:rounded-full border px-3 sm:px-4 transition-all duration-200',
+            'dark-nav-bar relative flex h-14 items-center justify-between gap-2.5 rounded-2xl sm:rounded-full border px-3 sm:px-4 transition-all duration-200',
             scrolled
               ? 'border-deep-purple/15 bg-cream/88 shadow-[0_10px_30px_-14px_rgba(56,43,82,0.25)] backdrop-blur-md'
               : 'border-deep-purple/10 bg-cream/78 shadow-bento backdrop-blur-md',
@@ -49,13 +50,19 @@ function Navbar({ theme, onToggleTheme }) {
           {/* Brand Logo */}
           <a
             href="#home"
-            className="group inline-flex shrink-0 items-center gap-2 rounded-full py-1 pr-2 font-display text-base sm:text-lg font-bold tracking-tight text-deep-purple"
+            className="group inline-flex shrink-0 items-center gap-2.5 rounded-full py-1 pr-2 font-display text-base sm:text-lg font-bold tracking-tight text-deep-purple"
           >
             <span
               aria-hidden="true"
-              className="inline-flex size-8 items-center justify-center rounded-xl border-[1.5px] border-[#382B52] bg-gradient-to-br from-lavender via-soft-pink/80 to-sky-blue/85 text-[#382B52] shadow-sticker-sm transition-transform duration-200 group-hover:-rotate-6"
+              className="inline-flex size-8 sm:size-9 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-lavender/55 shadow-sticker-sm transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3"
             >
-              <Sparkles className="size-4" />
+              <img
+                src={brandLogo}
+                alt=""
+                width={36}
+                height={36}
+                className="size-full object-contain"
+              />
             </span>
             {logoPrimary ? (
               <span>
@@ -71,7 +78,7 @@ function Navbar({ theme, onToggleTheme }) {
           {navLinks.length > 0 ? (
             <nav
               aria-label="Primary navigation"
-              className="hidden lg:flex items-center gap-0.5 rounded-full border border-deep-purple/10 bg-cream-muted/75 p-1"
+              className="dark-nav-track hidden lg:flex items-center gap-0.5 rounded-full border border-deep-purple/10 bg-cream-muted/75 p-1"
             >
               {navLinks.map((link) => {
                 const isActive = activeId === link.id
@@ -95,7 +102,7 @@ function Navbar({ theme, onToggleTheme }) {
                           stiffness: 420,
                           damping: 32,
                         }}
-                        className="absolute inset-0 -z-0 rounded-full border border-lavender/70 bg-gradient-to-r from-lavender-soft via-soft-pink-soft/80 to-sky-blue-soft/80"
+                        className="dark-nav-active absolute inset-0 -z-0 rounded-full border border-lavender/70 bg-gradient-to-r from-lavender-soft via-soft-pink-soft/80 to-sky-blue-soft/80"
                       />
                     ) : null}
                     <span className="relative z-10">{link.label}</span>
@@ -116,7 +123,7 @@ function Navbar({ theme, onToggleTheme }) {
               title={
                 theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
               }
-              className="inline-flex size-9 items-center justify-center rounded-full border border-deep-purple/15 bg-cream-muted/85 text-deep-purple transition-colors hover:bg-lavender-soft cursor-pointer"
+              className="inline-flex size-9 items-center justify-center rounded-full border border-[var(--btn-secondary-border)] bg-cream-muted/85 text-deep-purple transition-colors hover:bg-[var(--btn-secondary-hover)] hover:border-[var(--btn-secondary-hover-border)] cursor-pointer"
             >
               {theme === 'dark' ? (
                 <Sun className="size-4" aria-hidden="true" />
@@ -133,7 +140,7 @@ function Navbar({ theme, onToggleTheme }) {
               aria-label={
                 menuOpen ? 'Close navigation menu' : 'Open navigation menu'
               }
-              className="inline-flex size-9 items-center justify-center rounded-xl border border-deep-purple/15 bg-cream/95 text-deep-purple transition-colors hover:bg-lavender-soft lg:hidden cursor-pointer"
+              className="inline-flex size-9 items-center justify-center rounded-xl border border-[var(--btn-secondary-border)] bg-[var(--btn-secondary-bg)] text-deep-purple transition-colors hover:bg-[var(--btn-secondary-hover)] lg:hidden cursor-pointer"
             >
               {menuOpen ? (
                 <X className="size-5" aria-hidden="true" />
@@ -154,7 +161,7 @@ function Navbar({ theme, onToggleTheme }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -8, scale: 0.98 }}
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-2 overflow-hidden rounded-2xl border border-deep-purple/15 bg-cream/95 p-3 shadow-bento-hover backdrop-blur-md lg:hidden"
+              className="dark-nav-bar mt-2 overflow-hidden rounded-2xl border border-deep-purple/15 bg-cream/95 p-3 shadow-bento-hover backdrop-blur-md lg:hidden"
             >
               <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                 {navLinks.map((link) => {

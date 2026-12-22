@@ -65,7 +65,7 @@ function BeyondClassroomSection() {
                   whileHover={{ y: -3 }}
                   transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                   className={cn(
-                    'group relative flex h-full items-center gap-4 overflow-hidden rounded-[var(--radius-bento)] border p-4 sm:p-5 shadow-bento transition-shadow hover:shadow-bento-hover',
+                    'dark-card-surface group relative flex h-full items-center gap-4 overflow-hidden rounded-[var(--radius-bento)] border p-4 sm:p-5 shadow-bento transition-all hover:shadow-bento-hover',
                     activity.cardClass,
                   )}
                 >

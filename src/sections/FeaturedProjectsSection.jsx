@@ -77,7 +77,7 @@ function ProjectCard({ project, onSelect }) {
       </div>
 
       {/* Compact Action Footer */}
-      <div className="flex items-center justify-between gap-2 border-t border-deep-purple/10 pt-2.5">
+      <div className="flex items-center justify-between gap-2 border-t border-[var(--border-card-divider)] pt-2.5">
         <div className="flex items-center gap-1.5">
           {project.githubUrl ? (
             <Button
@@ -163,7 +163,7 @@ function FeaturedProjectsSection({ onSelectProject }) {
               <div
                 role="tablist"
                 aria-label="Filter projects by category"
-                className="inline-flex items-center gap-1 self-start rounded-2xl border border-deep-purple/12 bg-cream/85 p-1 shadow-bento sm:self-auto"
+                className="dark-nav-track inline-flex items-center gap-1 self-start rounded-2xl border border-deep-purple/12 bg-cream/85 p-1 shadow-bento sm:self-auto"
               >
                 {FILTERS.map((item) => {
                   const active = effectiveFilter === item.id
@@ -189,7 +189,7 @@ function FeaturedProjectsSection({ onSelectProject }) {
                             stiffness: 420,
                             damping: 32,
                           }}
-                          className="absolute inset-0 rounded-xl border border-lavender/70 bg-lavender-soft"
+                          className="dark-nav-active absolute inset-0 rounded-xl border border-lavender/70 bg-lavender-soft"
                         />
                       ) : null}
                       <span className="relative z-10">{item.label}</span>
@@ -213,7 +213,7 @@ function FeaturedProjectsSection({ onSelectProject }) {
               </h3>
               <span
                 aria-hidden="true"
-                className="h-px flex-1 bg-deep-purple/10"
+                className="h-px flex-1 bg-[var(--border-card-divider)]"
               />
             </div>
 
@@ -239,7 +239,7 @@ function FeaturedProjectsSection({ onSelectProject }) {
               </h3>
               <span
                 aria-hidden="true"
-                className="h-px flex-1 bg-deep-purple/10"
+                className="h-px flex-1 bg-[var(--border-card-divider)]"
               />
             </div>
 

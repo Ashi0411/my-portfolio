@@ -32,11 +32,11 @@ function HeroVisual({ imageKey = 'hero-developer', imageUrl = null } = {}) {
       {/* Soft Pastel Studio Backdrop Behind Character */}
       <div
         aria-hidden="true"
-        className="bg-dot-matrix pointer-events-none absolute inset-x-4 top-6 bottom-4 rounded-[2rem] border border-deep-purple/12 bg-gradient-to-b from-cream/85 via-lavender-soft/55 to-sky-blue-soft/60 shadow-bento"
+        className="bg-dot-matrix dark-hero-studio pointer-events-none absolute inset-x-4 top-6 bottom-4 rounded-[2rem] border border-deep-purple/12 bg-gradient-to-b from-cream/85 via-lavender-soft/55 to-sky-blue-soft/60 shadow-bento"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-2 inset-x-2 h-20 rounded-full bg-gradient-to-r from-lavender/45 via-soft-pink/40 to-sky-blue/45 blur-2xl"
+        className="pointer-events-none absolute -bottom-2 inset-x-2 h-20 rounded-full bg-gradient-to-r from-lavender/35 via-soft-pink/30 to-sky-blue/35 blur-2xl"
       />
 
       {/* Floating Dreamy Sparkles Around Outer Edges */}

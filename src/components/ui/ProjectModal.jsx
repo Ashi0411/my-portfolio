@@ -34,7 +34,7 @@ function ProjectModal({ project, onClose }) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-[#151022]/65 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-[#060913]/75 p-4 backdrop-blur-sm"
         >
           <motion.div
             initial={{ opacity: 0, y: 16, scale: 0.97 }}
@@ -42,13 +42,13 @@ function ProjectModal({ project, onClose }) {
             exit={{ opacity: 0, y: 12, scale: 0.97 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             onClick={(event) => event.stopPropagation()}
-            className="surface-bento relative max-h-[86vh] w-full max-w-lg overflow-y-auto border-deep-purple/20 bg-cream"
+            className="surface-bento relative max-h-[86vh] w-full max-w-lg overflow-y-auto border-[var(--border-subtle)] bg-cream"
           >
             <button
               type="button"
               onClick={onClose}
               aria-label="Close project overview"
-              className="absolute top-3 right-3 z-20 inline-flex size-8 items-center justify-center rounded-xl border border-deep-purple/20 bg-cream/95 text-deep-purple shadow-bento hover:bg-lavender-soft cursor-pointer"
+              className="absolute top-3 right-3 z-20 inline-flex size-8 items-center justify-center rounded-xl border border-[var(--btn-secondary-border)] bg-[var(--btn-secondary-bg)] text-deep-purple shadow-bento hover:bg-[var(--btn-secondary-hover)] cursor-pointer"
             >
               <X className="size-4" aria-hidden="true" />
             </button>
@@ -79,7 +79,7 @@ function ProjectModal({ project, onClose }) {
                 {project.description}
               </p>
 
-              <div className="rounded-xl border border-deep-purple/10 bg-cream-muted/75 px-3.5 py-2.5 text-xs">
+              <div className="dark-elevated-tile rounded-xl border border-[var(--border-card-divider)] bg-cream-muted/75 px-3.5 py-2.5 text-xs">
                 <span className="font-mono text-[0.66rem] uppercase tracking-wider text-ink-subtle">
                   Role:{' '}
                 </span>
@@ -98,7 +98,7 @@ function ProjectModal({ project, onClose }) {
                 </div>
               ) : null}
 
-              <div className="flex flex-wrap items-center gap-2 border-t border-deep-purple/10 pt-3.5">
+              <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border-card-divider)] pt-3.5">
                 {project.githubUrl ? (
                   <Button
                     href={project.githubUrl}

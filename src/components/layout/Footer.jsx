@@ -1,4 +1,5 @@
-import { Heart, Mail, Sparkles } from 'lucide-react'
+import { Heart, Mail } from 'lucide-react'
+import brandLogo from '../../assets/brand-logo.png'
 import { usePortfolioData } from '../../hooks/usePortfolioData.js'
 import { GitHubIcon, LinkedInIcon } from '../ui/SocialIcons.jsx'
 
@@ -17,7 +18,7 @@ function Footer() {
   return (
     <footer className="pb-6 pt-2">
       <div className="universe-container">
-        <div className="relative overflow-hidden rounded-[1.5rem] border border-lavender/55 bg-gradient-to-r from-lavender-soft/75 via-cream/95 to-sky-blue-soft/75 shadow-bento backdrop-blur-md">
+        <div className="dark-card-surface relative overflow-hidden rounded-[1.5rem] border border-lavender/55 bg-gradient-to-r from-lavender-soft/75 via-cream/95 to-sky-blue-soft/75 shadow-bento backdrop-blur-md">
           {/* Top Pastel Accent Line */}
           <div
             aria-hidden="true"
@@ -31,13 +32,19 @@ function Footer() {
               <div className="space-y-1">
                 <a
                   href="#home"
-                  className="group inline-flex items-center gap-2 font-display text-lg font-bold tracking-tight text-deep-purple"
+                  className="group inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-deep-purple"
                 >
                   <span
                     aria-hidden="true"
-                    className="inline-flex size-8 items-center justify-center rounded-xl border-[1.5px] border-[#382B52] bg-gradient-to-br from-lavender via-soft-pink/80 to-sky-blue/85 text-[#382B52] shadow-sticker-sm transition-transform duration-200 group-hover:-rotate-6"
+                    className="inline-flex size-8 sm:size-9 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-lavender/55 shadow-sticker-sm transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3"
                   >
-                    <Sparkles className="size-4" />
+                    <img
+                      src={brandLogo}
+                      alt=""
+                      width={36}
+                      height={36}
+                      className="size-full object-contain"
+                    />
                   </span>
                   {logoPrimary ? (
                     <span>
@@ -65,7 +72,7 @@ function Footer() {
                     <a
                       key={link.id}
                       href={link.href}
-                      className="rounded-full px-2.5 py-1 text-xs font-medium text-ink-muted transition-colors hover:bg-cream hover:text-deep-purple"
+                      className="rounded-full px-2.5 py-1 text-xs font-medium text-ink-muted transition-colors hover:bg-cream-muted hover:text-deep-purple"
                     >
                       {link.label}
                     </a>
@@ -82,7 +89,7 @@ function Footer() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="GitHub profile"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-lavender/80 bg-lavender-soft/90 px-3 py-1.5 text-xs font-semibold text-deep-purple shadow-bento transition-all hover:-translate-y-0.5 hover:bg-lavender hover:text-[#382B52]"
+                      className="dark-badge-soft inline-flex items-center gap-1.5 rounded-xl border border-lavender/80 bg-lavender-soft/90 px-3 py-1.5 text-xs font-semibold text-deep-purple shadow-bento transition-all hover:-translate-y-0.5 hover:border-lavender hover:bg-lavender hover:text-[#0B1020]"
                     >
                       <GitHubIcon className="size-3.5" />
                       <span>GitHub</span>
@@ -95,7 +102,7 @@ function Footer() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="LinkedIn profile"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-sky-blue/85 bg-sky-blue-soft/90 px-3 py-1.5 text-xs font-semibold text-deep-purple shadow-bento transition-all hover:-translate-y-0.5 hover:bg-sky-blue hover:text-[#382B52]"
+                      className="dark-badge-soft inline-flex items-center gap-1.5 rounded-xl border border-sky-blue/85 bg-sky-blue-soft/90 px-3 py-1.5 text-xs font-semibold text-deep-purple shadow-bento transition-all hover:-translate-y-0.5 hover:border-sky-blue hover:bg-sky-blue hover:text-[#0B1020]"
                     >
                       <LinkedInIcon className="size-3.5" />
                       <span>LinkedIn</span>
@@ -106,7 +113,7 @@ function Footer() {
                     <a
                       href={`mailto:${contactInfo.email}`}
                       aria-label="Email contact"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-soft-pink/85 bg-soft-pink-soft/90 px-3 py-1.5 text-xs font-semibold text-deep-purple shadow-bento transition-all hover:-translate-y-0.5 hover:bg-soft-pink hover:text-[#382B52]"
+                      className="dark-badge-soft inline-flex items-center gap-1.5 rounded-xl border border-soft-pink/85 bg-soft-pink-soft/90 px-3 py-1.5 text-xs font-semibold text-deep-purple shadow-bento transition-all hover:-translate-y-0.5 hover:border-soft-pink hover:bg-soft-pink hover:text-[#0B1020]"
                     >
                       <Mail className="size-3.5" aria-hidden="true" />
                       <span>Email</span>
@@ -117,7 +124,7 @@ function Footer() {
             </div>
 
             {/* Bottom Copyright & University Strip */}
-            <div className="mt-5 flex flex-col gap-2 border-t border-deep-purple/10 pt-4 text-xs text-ink-subtle sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-5 flex flex-col gap-2 border-t border-[var(--border-card-divider)] pt-4 text-xs text-ink-subtle sm:flex-row sm:items-center sm:justify-between">
               <p>
                 © {CURRENT_YEAR}
                 {siteMeta.displayName ? ` ${siteMeta.displayName}.` : ''} All

@@ -54,7 +54,7 @@ function PublicPortfolioShell({ theme, toggleTheme }) {
         className="flex min-h-svh items-center justify-center px-4 py-12"
       >
         <div className="surface-bento max-w-md space-y-4 rounded-[1.5rem] border-soft-pink/75 bg-cream/95 p-6 text-center shadow-bento">
-          <div className="mx-auto inline-flex size-11 items-center justify-center rounded-2xl border border-soft-pink/80 bg-soft-pink-soft text-[#BE185D]">
+          <div className="mx-auto inline-flex size-11 items-center justify-center rounded-2xl border border-soft-pink/60 bg-soft-pink-soft text-[var(--danger-ink)]">
             <AlertCircle className="size-5" aria-hidden="true" />
           </div>
           <div className="space-y-1.5">

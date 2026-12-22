@@ -23,7 +23,7 @@ export function AdminAlert({ type = 'info', message, onDismiss }) {
     >
       <div className="flex items-start gap-2.5">
         {type === 'error' ? (
-          <AlertCircle className="mt-0.5 size-4 shrink-0 text-[#BE185D]" aria-hidden="true" />
+          <AlertCircle className="mt-0.5 size-4 shrink-0 text-[var(--danger-ink)]" aria-hidden="true" />
         ) : (
           <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-deep-purple" aria-hidden="true" />
         )}
@@ -69,7 +69,7 @@ export function AdminPanelHeader({ title, description, actions }) {
 }
 
 const INPUT_BASE =
-  'w-full rounded-xl border border-deep-purple/15 bg-cream-muted/55 px-3 py-2 text-xs sm:text-sm text-deep-purple placeholder:text-ink-subtle/70 transition-colors focus:border-lavender focus:bg-cream disabled:opacity-60'
+  'w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] px-3 py-2 text-xs sm:text-sm text-deep-purple placeholder:text-ink-subtle transition-colors focus:border-[var(--input-focus-border)] focus:bg-[var(--input-focus-bg)] disabled:opacity-60'
 
 export function TextField({
   id,
@@ -89,7 +89,7 @@ export function TextField({
         className="block font-mono text-[0.68rem] font-semibold uppercase tracking-wider text-ink-subtle"
       >
         {label}
-        {required ? <span className="ml-0.5 text-[#BE185D]">*</span> : null}
+        {required ? <span className="ml-0.5 text-[var(--danger-ink)]">*</span> : null}
       </label>
       <input
         id={id}
@@ -124,7 +124,7 @@ export function TextAreaField({
         className="block font-mono text-[0.68rem] font-semibold uppercase tracking-wider text-ink-subtle"
       >
         {label}
-        {required ? <span className="ml-0.5 text-[#BE185D]">*</span> : null}
+        {required ? <span className="ml-0.5 text-[var(--danger-ink)]">*</span> : null}
       </label>
       <textarea
         id={id}

@@ -178,7 +178,7 @@ function EducationSection() {
           {/* Row 1 — Education */}
           {hasEducation ? (
             <Reveal>
-              <div className="surface-bento relative overflow-hidden bg-gradient-to-br from-sky-blue-soft/60 via-cream/95 to-lavender-soft/55 p-5 sm:p-6 space-y-4">
+              <div className="surface-bento dark-card-surface relative overflow-hidden bg-gradient-to-br from-sky-blue-soft/60 via-cream/95 to-lavender-soft/55 p-5 sm:p-6 space-y-4">
                 <div
                   aria-hidden="true"
                   className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#38BDF8] via-[#BCA5F5] to-[#F472B6]"
@@ -210,7 +210,7 @@ function EducationSection() {
                       <article
                         key={edu.id}
                         className={cn(
-                          'group flex items-center justify-between gap-3.5 rounded-2xl border p-4 shadow-bento transition-all hover:-translate-y-0.5 hover:shadow-bento-hover',
+                          'dark-elevated-tile group flex items-center justify-between gap-3.5 rounded-2xl border p-4 shadow-bento transition-all hover:-translate-y-0.5 hover:shadow-bento-hover',
                           EDU_CARD_THEMES[edu.tone] ?? EDU_CARD_THEMES.neutral,
                         )}
                       >
@@ -257,7 +257,7 @@ function EducationSection() {
             <Reveal delay={hasEducation ? 0.05 : 0}>
               <div
                 id="certifications"
-                className="surface-bento relative overflow-hidden bg-gradient-to-br from-soft-pink-soft/35 via-cream/95 to-butter-soft/45 p-5 sm:p-6 space-y-4 scroll-mt-24"
+                className="surface-bento dark-card-surface relative overflow-hidden bg-gradient-to-br from-soft-pink-soft/35 via-cream/95 to-butter-soft/45 p-5 sm:p-6 space-y-4 scroll-mt-24"
               >
                 <div
                   aria-hidden="true"
@@ -332,11 +332,11 @@ function EducationSection() {
                       whileHover={{ y: -2 }}
                       transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                       className={cn(
-                        'group flex items-center gap-3 rounded-2xl border p-3.5 shadow-bento transition-shadow hover:shadow-bento-hover',
+                        'dark-elevated-tile group flex items-center gap-3 rounded-2xl border p-3.5 shadow-bento transition-all hover:shadow-bento-hover',
                         CERT_CARD_THEMES[cert.tone] ?? CERT_CARD_THEMES.lavender,
                       )}
                     >
-                      <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-deep-purple/12 bg-cream/95 shadow-sticker-sm transition-transform duration-200 group-hover:-rotate-6">
+                      <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-cream/95 shadow-sticker-sm transition-transform duration-200 group-hover:-rotate-6">
                         <CourseIcon type={cert.iconType} />
                       </span>
                       <div className="min-w-0">

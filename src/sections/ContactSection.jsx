@@ -123,7 +123,7 @@ function ContactSection() {
     >
       <div className="universe-container">
         <Reveal>
-          <div className="relative overflow-hidden rounded-[1.75rem] border-[1.5px] border-lavender/65 bg-gradient-to-br from-lavender-soft/95 via-cream/95 to-soft-pink-soft/90 p-5 sm:p-7 lg:p-8 shadow-bento">
+          <div className="dark-card-surface relative overflow-hidden rounded-[1.75rem] border-[1.5px] border-lavender/65 bg-gradient-to-br from-lavender-soft/95 via-cream/95 to-soft-pink-soft/90 p-5 sm:p-7 lg:p-8 shadow-bento">
             {/* Top Colourful Pastel Gradient Ribbon */}
             <div
               aria-hidden="true"
@@ -167,9 +167,9 @@ function ContactSection() {
 
                 {/* Direct Email Card */}
                 {contactInfo.email ? (
-                  <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-butter/90 bg-gradient-to-r from-butter-soft/95 via-cream/95 to-cream p-3 shadow-bento">
+                  <div className="dark-elevated-tile flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-butter/90 bg-gradient-to-r from-butter-soft/95 via-cream/95 to-cream p-3 shadow-bento">
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-[#382B52] bg-butter text-[#382B52] shadow-sticker-sm">
+                      <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-[#382B52] bg-butter text-[#0B1020] shadow-sticker-sm">
                         <Mail className="size-4" aria-hidden="true" />
                       </span>
                       <div className="min-w-0">
@@ -188,7 +188,7 @@ function ContactSection() {
                     <button
                       type="button"
                       onClick={handleCopyEmail}
-                      className="inline-flex items-center gap-1 rounded-xl border border-deep-purple/15 bg-lavender-soft px-2.5 py-1.5 font-mono text-[0.7rem] font-semibold text-deep-purple transition-colors hover:bg-lavender hover:text-[#382B52] cursor-pointer"
+                      className="dark-badge-soft inline-flex items-center gap-1 rounded-xl border border-deep-purple/15 bg-lavender-soft px-2.5 py-1.5 font-mono text-[0.7rem] font-semibold text-deep-purple transition-colors hover:border-lavender hover:bg-lavender hover:text-[#0B1020] cursor-pointer"
                     >
                       {copied ? (
                         <>
@@ -219,10 +219,10 @@ function ContactSection() {
                         href={contactInfo.githubUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group flex items-center justify-between gap-2 rounded-2xl border border-lavender/75 bg-gradient-to-br from-lavender-soft/95 to-cream p-3 shadow-bento transition-all hover:-translate-y-0.5 hover:shadow-bento-hover"
+                        className="dark-elevated-tile group flex items-center justify-between gap-2 rounded-2xl border border-lavender/75 bg-gradient-to-br from-lavender-soft/95 to-cream p-3 shadow-bento transition-all hover:-translate-y-0.5 hover:shadow-bento-hover"
                       >
                         <div className="flex min-w-0 items-center gap-2.5">
-                          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-[#382B52] bg-[#382B52] text-[#FFFDF7] shadow-sticker-sm">
+                          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-lavender/45 bg-[#2A2044] text-[#FFFDF7] shadow-sticker-sm">
                             <GitHubIcon className="size-4" />
                           </span>
                           <div className="min-w-0">
@@ -248,7 +248,7 @@ function ContactSection() {
                         href={contactInfo.linkedinUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group flex items-center justify-between gap-2 rounded-2xl border border-sky-blue/80 bg-gradient-to-br from-sky-blue-soft/95 to-cream p-3 shadow-bento transition-all hover:-translate-y-0.5 hover:shadow-bento-hover"
+                        className="dark-elevated-tile group flex items-center justify-between gap-2 rounded-2xl border border-sky-blue/80 bg-gradient-to-br from-sky-blue-soft/95 to-cream p-3 shadow-bento transition-all hover:-translate-y-0.5 hover:shadow-bento-hover"
                       >
                         <div className="flex min-w-0 items-center gap-2.5">
                           <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-[#382B52] bg-[#0A66C2] text-white shadow-sticker-sm">
@@ -280,7 +280,7 @@ function ContactSection() {
                 onSubmit={handleSubmit}
                 noValidate
                 aria-busy={isSubmitting}
-                className="relative rounded-2xl border-[1.5px] border-deep-purple/15 bg-cream/95 p-4 sm:p-6 shadow-bento space-y-3.5 lg:col-span-7"
+                className="relative rounded-2xl border border-[var(--border-subtle)] bg-cream/95 p-4 sm:p-6 shadow-bento space-y-3.5 lg:col-span-7"
               >
                 {/* Honeypot trap for automated spam (inaccessible to normal visitors) */}
                 <div
@@ -299,9 +299,9 @@ function ContactSection() {
                   />
                 </div>
                 {/* Postcard Header + Cute Pastel Stamp */}
-                <div className="flex items-center justify-between gap-3 border-b border-dashed border-deep-purple/15 pb-3">
+                <div className="flex items-center justify-between gap-3 border-b border-dashed border-[var(--border-card-divider)] pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex size-7 items-center justify-center rounded-lg bg-soft-pink-soft text-deep-purple border border-soft-pink/70">
+                    <span className="dark-badge-soft inline-flex size-7 items-center justify-center rounded-lg bg-soft-pink-soft text-deep-purple border border-soft-pink/70">
                       <Sparkles className="size-3.5" aria-hidden="true" />
                     </span>
                     <h3 className="font-display text-sm sm:text-base font-bold text-deep-purple">
@@ -313,7 +313,7 @@ function ContactSection() {
                   {siteMeta.logo ? (
                     <span
                       aria-hidden="true"
-                      className="inline-flex items-center gap-1 rounded-lg border-[1.5px] border-dashed border-[#382B52]/40 bg-gradient-to-br from-soft-pink/70 to-butter/70 px-2.5 py-1 font-mono text-[0.64rem] font-bold uppercase tracking-wider text-[#382B52] rotate-2"
+                      className="dark-postage-stamp inline-flex items-center gap-1 rounded-lg border-[1.5px] border-dashed border-[#382B52]/40 bg-gradient-to-br from-soft-pink/70 to-butter/70 px-2.5 py-1 font-mono text-[0.64rem] font-bold uppercase tracking-wider text-[#382B52] rotate-2"
                     >
                       {siteMeta.logo} ✦
                     </span>
@@ -324,7 +324,7 @@ function ContactSection() {
                   <div className="space-y-1">
                     <label
                       htmlFor="contact-name"
-                      className="block font-mono text-[0.68rem] font-semibold uppercase tracking-wider text-ink-subtle"
+                      className="block font-mono text-[0.68rem] font-semibold uppercase tracking-wider text-ink-muted"
                     >
                       Name
                     </label>
@@ -339,14 +339,14 @@ function ContactSection() {
                       value={formState.name}
                       onChange={handleChange}
                       placeholder="Your name"
-                      className="w-full rounded-xl border border-deep-purple/15 bg-cream-muted/55 px-3.5 py-2.5 text-xs sm:text-sm text-deep-purple placeholder:text-ink-subtle/70 transition-colors focus:border-lavender focus:bg-cream disabled:opacity-60"
+                      className="w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] px-3.5 py-2.5 text-xs sm:text-sm text-deep-purple placeholder:text-ink-subtle transition-colors focus:border-[var(--input-focus-border)] focus:bg-[var(--input-focus-bg)] disabled:opacity-60"
                     />
                   </div>
 
                   <div className="space-y-1">
                     <label
                       htmlFor="contact-email"
-                      className="block font-mono text-[0.68rem] font-semibold uppercase tracking-wider text-ink-subtle"
+                      className="block font-mono text-[0.68rem] font-semibold uppercase tracking-wider text-ink-muted"
                     >
                       Email
                     </label>
@@ -360,7 +360,7 @@ function ContactSection() {
                       value={formState.email}
                       onChange={handleChange}
                       placeholder="you@example.com"
-                      className="w-full rounded-xl border border-deep-purple/15 bg-cream-muted/55 px-3.5 py-2.5 text-xs sm:text-sm text-deep-purple placeholder:text-ink-subtle/70 transition-colors focus:border-lavender focus:bg-cream disabled:opacity-60"
+                      className="w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] px-3.5 py-2.5 text-xs sm:text-sm text-deep-purple placeholder:text-ink-subtle transition-colors focus:border-[var(--input-focus-border)] focus:bg-[var(--input-focus-bg)] disabled:opacity-60"
                     />
                   </div>
                 </div>
@@ -368,7 +368,7 @@ function ContactSection() {
                 <div className="space-y-1">
                   <label
                     htmlFor="contact-message"
-                    className="block font-mono text-[0.68rem] font-semibold uppercase tracking-wider text-ink-subtle"
+                    className="block font-mono text-[0.68rem] font-semibold uppercase tracking-wider text-ink-muted"
                   >
                     Message
                   </label>
@@ -383,7 +383,7 @@ function ContactSection() {
                     value={formState.message}
                     onChange={handleChange}
                     placeholder="Write a friendly hello or share an idea..."
-                    className="w-full resize-y rounded-xl border border-deep-purple/15 bg-cream-muted/55 px-3.5 py-2.5 text-xs sm:text-sm text-deep-purple placeholder:text-ink-subtle/70 transition-colors focus:border-lavender focus:bg-cream disabled:opacity-60"
+                    className="w-full resize-y rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] px-3.5 py-2.5 text-xs sm:text-sm text-deep-purple placeholder:text-ink-subtle transition-colors focus:border-[var(--input-focus-border)] focus:bg-[var(--input-focus-bg)] disabled:opacity-60"
                   />
                 </div>
 
@@ -426,11 +426,11 @@ function ContactSection() {
                   <div
                     role="alert"
                     aria-live="assertive"
-                    className="space-y-2 rounded-xl border border-soft-pink/85 bg-soft-pink-soft/90 px-3 py-2.5 text-xs text-deep-purple"
+                    className="space-y-2 rounded-xl border border-soft-pink/70 bg-soft-pink-soft/90 px-3 py-2.5 text-xs text-deep-purple"
                   >
                     <p className="flex items-start gap-2 font-medium">
                       <AlertCircle
-                        className="mt-0.5 size-4 shrink-0 text-[#BE185D]"
+                        className="mt-0.5 size-4 shrink-0 text-[var(--danger-ink)]"
                         aria-hidden="true"
                       />
                       <span>{feedback.message}</span>
@@ -439,7 +439,7 @@ function ContactSection() {
                       <div className="pt-0.5">
                         <a
                           href={feedback.mailtoHref}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-deep-purple/20 bg-cream px-2.5 py-1.5 font-mono text-[0.7rem] font-semibold text-deep-purple transition-colors hover:bg-butter-soft"
+                          className="dark-elevated-tile inline-flex items-center gap-1.5 rounded-lg border border-deep-purple/20 bg-cream px-2.5 py-1.5 font-mono text-[0.7rem] font-semibold text-deep-purple transition-colors hover:bg-butter-soft"
                         >
                           <Mail className="size-3.5" aria-hidden="true" />
                           <span>Open Email Draft Instead</span>

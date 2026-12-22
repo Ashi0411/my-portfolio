@@ -59,6 +59,17 @@ function Badge({
         ? TONE_OUTLINE_CLASSES
         : TONE_SOFT_CLASSES
 
+  const darkVariantClass =
+    variant === 'sticker'
+      ? tone === 'neutral' || tone === 'dark'
+        ? ''
+        : 'dark-badge-sticker'
+      : variant === 'outline'
+        ? 'dark-badge-outline'
+        : tone === 'dark'
+          ? ''
+          : 'dark-badge-soft'
+
   return (
     <span
       className={cn(
@@ -66,6 +77,7 @@ function Badge({
         mono ? 'font-mono tracking-normal' : 'font-sans',
         variant === 'sticker' && 'border-[1.5px]',
         variantMap[tone] ?? variantMap.lavender,
+        darkVariantClass,
         SIZE_CLASSES[size] ?? SIZE_CLASSES.md,
         className,
       )}

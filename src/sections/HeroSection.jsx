@@ -110,12 +110,12 @@ function HeroSection({ onSelectProject }) {
         {/* Full-Screen Inspired Pastel Window Stage */}
         <div className="hero-window-stage flex flex-col justify-between overflow-hidden lg:min-h-[calc(100svh-5.75rem)]">
           {/* Top Pastel Window Chrome Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-deep-purple/10 bg-gradient-to-r from-lavender/35 via-soft-pink/25 to-sky-blue/35 px-4 py-2.5 sm:px-6">
+          <div className="dark-hero-chrome flex flex-wrap items-center justify-between gap-2 border-b border-deep-purple/10 bg-gradient-to-r from-lavender/35 via-soft-pink/25 to-sky-blue/35 px-4 py-2.5 sm:px-6">
             {siteMeta.displayName ? (
-              <div className="inline-flex items-center gap-2 rounded-xl border border-deep-purple/15 bg-cream/92 px-3 py-1 shadow-bento">
+              <div className="dark-elevated-tile inline-flex items-center gap-2 rounded-xl border border-deep-purple/15 bg-cream/92 px-3 py-1 shadow-bento">
                 <span
                   aria-hidden="true"
-                  className="inline-flex size-5 items-center justify-center rounded-md bg-lavender text-[#382B52]"
+                  className="inline-flex size-5 items-center justify-center rounded-md bg-lavender text-[#0B1020]"
                 >
                   <Sparkles className="size-3" />
                 </span>
@@ -129,7 +129,7 @@ function HeroSection({ onSelectProject }) {
 
             <div className="flex items-center gap-2.5">
               {siteMeta.university ? (
-                <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-deep-purple/12 bg-cream/85 px-3 py-0.5 font-mono text-[0.7rem] font-medium text-ink-muted">
+                <span className="dark-elevated-tile hidden sm:inline-flex items-center gap-1.5 rounded-full border border-deep-purple/12 bg-cream/85 px-3 py-0.5 font-mono text-[0.7rem] font-medium text-ink-muted">
                   <span className="size-1.5 rounded-full bg-lavender" />
                   {siteMeta.university}
                   {siteMeta.batch ? ` · Batch ${siteMeta.batch}` : ''}
@@ -301,7 +301,7 @@ function HeroSection({ onSelectProject }) {
                       ease: 'easeInOut',
                     }}
                     whileHover={{ scale: 1.02, rotate: 0 }}
-                    className="relative mt-2 block rounded-2xl border-[1.5px] border-[#382B52]/30 bg-butter-soft/95 py-3 pr-4 pl-10 sm:pl-11 shadow-sticker-sm backdrop-blur-sm transition-shadow hover:shadow-sticker"
+                    className="dark-grad-note relative mt-2 block rounded-2xl border-[1.5px] border-[#382B52]/30 bg-butter-soft/95 py-3 pr-4 pl-10 sm:pl-11 shadow-sticker-sm backdrop-blur-sm transition-all hover:shadow-sticker"
                   >
                     <CornerGradCap className="pointer-events-none absolute -top-5 -left-4 size-13 sm:size-14 -rotate-16 drop-shadow-[0_3px_0_rgba(56,43,82,0.25)]" />
                     <div className="space-y-0.5 text-xs">
@@ -335,7 +335,7 @@ function HeroSection({ onSelectProject }) {
                           key={project.id}
                           type="button"
                           onClick={() => onSelectProject(project)}
-                          className="group flex w-full items-center justify-between gap-3 rounded-xl border border-deep-purple/10 bg-cream-muted/75 p-2 text-left transition-all hover:-translate-y-0.5 hover:border-lavender hover:bg-cream cursor-pointer"
+                          className="dark-elevated-tile group flex w-full items-center justify-between gap-3 rounded-xl border border-deep-purple/10 bg-cream-muted/75 p-2 text-left transition-all hover:-translate-y-0.5 hover:border-lavender hover:bg-cream cursor-pointer"
                         >
                           <div className="flex min-w-0 items-center gap-2.5">
                             <ProjectPreview project={project} size="sm" />
@@ -372,13 +372,13 @@ function HeroSection({ onSelectProject }) {
 
                 {/* Quick Connect Widget Beneath Projects on Right Column */}
                 {hasQuickConnect ? (
-                  <div className="surface-bento rounded-[1.35rem] border-deep-purple/15 bg-gradient-to-r from-lavender-soft/85 via-cream/95 to-soft-pink-soft/85 p-3.5 sm:p-4 space-y-2.5">
+                  <div className="surface-bento dark-card-surface rounded-[1.35rem] border-deep-purple/15 bg-gradient-to-r from-lavender-soft/85 via-cream/95 to-soft-pink-soft/85 p-3.5 sm:p-4 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-display text-xs sm:text-sm font-bold text-deep-purple">
                         Quick Connect
                       </span>
                       <Heart
-                        className="size-3.5 fill-soft-pink text-deep-purple/70"
+                        className="size-3.5 fill-soft-pink text-soft-pink"
                         aria-hidden="true"
                       />
                     </div>
@@ -389,7 +389,7 @@ function HeroSection({ onSelectProject }) {
                           href={contactInfo.githubUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-deep-purple/15 bg-cream px-2.5 py-1.5 text-xs font-semibold text-deep-purple transition-colors hover:bg-lavender-soft"
+                          className="dark-elevated-tile inline-flex items-center gap-1.5 rounded-xl border border-deep-purple/15 bg-cream px-2.5 py-1.5 text-xs font-semibold text-deep-purple transition-colors hover:border-lavender hover:bg-lavender-soft"
                         >
                           <GitHubIcon className="size-3.5" />
                           <span>GitHub</span>
@@ -401,7 +401,7 @@ function HeroSection({ onSelectProject }) {
                           href={contactInfo.linkedinUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-deep-purple/15 bg-cream px-2.5 py-1.5 text-xs font-semibold text-deep-purple transition-colors hover:bg-sky-blue-soft"
+                          className="dark-elevated-tile inline-flex items-center gap-1.5 rounded-xl border border-deep-purple/15 bg-cream px-2.5 py-1.5 text-xs font-semibold text-deep-purple transition-colors hover:border-sky-blue hover:bg-sky-blue-soft"
                         >
                           <LinkedInIcon className="size-3.5" />
                           <span>LinkedIn</span>
@@ -412,7 +412,7 @@ function HeroSection({ onSelectProject }) {
                         <button
                           type="button"
                           onClick={handleCopyEmail}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-deep-purple/15 bg-cream px-2.5 py-1.5 text-xs font-semibold text-deep-purple transition-colors hover:bg-butter-soft cursor-pointer"
+                          className="dark-elevated-tile inline-flex items-center gap-1.5 rounded-xl border border-deep-purple/15 bg-cream px-2.5 py-1.5 text-xs font-semibold text-deep-purple transition-colors hover:border-butter hover:bg-butter-soft cursor-pointer"
                         >
                           {copied ? (
                             <>

@@ -30,26 +30,27 @@
 }
 
 [data-theme="dark"] .bg-universe-canvas {
+  background-color: #0b1020;
   background-image:
     radial-gradient(
-      44rem 32rem at 10% 6%,
-      rgba(188, 165, 245, 0.14) 0%,
-      rgba(188, 165, 245, 0) 68%
+      46rem 34rem at 10% 6%,
+      rgba(167, 139, 250, 0.11) 0%,
+      rgba(167, 139, 250, 0) 68%
     ),
     radial-gradient(
-      42rem 32rem at 92% 12%,
-      rgba(169, 214, 255, 0.12) 0%,
-      rgba(169, 214, 255, 0) 68%
+      44rem 34rem at 92% 10%,
+      rgba(96, 165, 250, 0.1) 0%,
+      rgba(96, 165, 250, 0) 68%
     ),
     radial-gradient(
       38rem 30rem at 86% 86%,
-      rgba(255, 194, 221, 0.1) 0%,
-      rgba(255, 194, 221, 0) 66%
+      rgba(244, 114, 182, 0.07) 0%,
+      rgba(244, 114, 182, 0) 66%
     ),
     radial-gradient(
       34rem 28rem at 14% 84%,
-      rgba(255, 232, 154, 0.08) 0%,
-      rgba(255, 232, 154, 0) 66%
+      rgba(96, 165, 250, 0.06) 0%,
+      rgba(96, 165, 250, 0) 66%
     );
 }
 
@@ -63,7 +64,7 @@
 
 [data-theme="dark"] .bg-dot-matrix {
   background-image: radial-gradient(
-    rgba(188, 165, 245, 0.14) 1px,
+    rgba(148, 163, 184, 0.12) 1px,
     transparent 1px
   );
 }
@@ -77,8 +78,8 @@
 
 [data-theme="dark"] .bg-tech-grid {
   background-image:
-    linear-gradient(to right, rgba(188, 165, 245, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(188, 165, 245, 0.07) 1px, transparent 1px);
+    linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
 }
 
 .universe-orb {
@@ -91,7 +92,7 @@
 }
 
 [data-theme="dark"] .universe-orb {
-  opacity: 0.16;
+  opacity: 0.11;
 }
 
 .universe-orb--lavender {
@@ -201,19 +202,19 @@
 }
 
 [data-theme="dark"] .heading-accent--lavender {
-  background-image: linear-gradient(100deg, #c4b5fd 0%, #e879f9 55%, #f9a8d4 100%);
+  background-image: linear-gradient(100deg, #c4b5fd 0%, #a78bfa 45%, #f472b6 100%);
 }
 
 [data-theme="dark"] .heading-accent--sky {
-  background-image: linear-gradient(100deg, #7dd3fc 0%, #93c5fd 55%, #c4b5fd 100%);
+  background-image: linear-gradient(100deg, #93c5fd 0%, #60a5fa 50%, #a78bfa 100%);
 }
 
 [data-theme="dark"] .heading-accent--pink {
-  background-image: linear-gradient(100deg, #f9a8d4 0%, #f472b6 55%, #c4b5fd 100%);
+  background-image: linear-gradient(100deg, #f9a8d4 0%, #f472b6 50%, #a78bfa 100%);
 }
 
 [data-theme="dark"] .heading-accent--butter {
-  background-image: linear-gradient(100deg, #fde68a 0%, #f9a8d4 60%, #c4b5fd 100%);
+  background-image: linear-gradient(100deg, #fde68a 0%, #f9a8d4 55%, #a78bfa 100%);
 }
 
 /* Reference-inspired dreamy pastel browser/scrapbook hero window stage */
@@ -252,32 +253,161 @@
 }
 
 [data-theme="dark"] .hero-window-stage {
-  border-color: rgba(188, 165, 245, 0.28);
+  border-color: #334155;
   background:
     radial-gradient(
-      42rem 26rem at 50% 62%,
-      rgba(188, 165, 245, 0.18) 0%,
-      rgba(188, 165, 245, 0) 70%
+      42rem 26rem at 50% 60%,
+      rgba(167, 139, 250, 0.12) 0%,
+      rgba(167, 139, 250, 0) 70%
     ),
     radial-gradient(
-      26rem 20rem at 15% 20%,
-      rgba(255, 194, 221, 0.12) 0%,
-      rgba(255, 194, 221, 0) 70%
+      26rem 20rem at 15% 18%,
+      rgba(244, 114, 182, 0.08) 0%,
+      rgba(244, 114, 182, 0) 70%
     ),
     radial-gradient(
-      28rem 22rem at 86% 24%,
-      rgba(169, 214, 255, 0.14) 0%,
-      rgba(169, 214, 255, 0) 70%
+      28rem 22rem at 86% 22%,
+      rgba(96, 165, 250, 0.11) 0%,
+      rgba(96, 165, 250, 0) 70%
     ),
-    linear-gradient(
-      180deg,
-      rgba(31, 24, 48, 0.92) 0%,
-      rgba(25, 19, 38, 0.9) 100%
-    );
+    linear-gradient(180deg, #151c30 0%, #11182b 100%);
   box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.35),
-    0 24px 60px -22px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(188, 165, 245, 0.14);
+    0 4px 14px rgba(2, 6, 23, 0.45),
+    0 24px 60px -22px rgba(2, 6, 23, 0.78),
+    inset 0 1px 0 rgba(241, 245, 249, 0.06);
+}
+
+/* ==========================================================================
+   Dark Mode Surface, Card, Control & Badge Contrast Refinements
+   Scoped strictly to [data-theme="dark"] so Light Mode remains untouched.
+   ========================================================================== */
+
+[data-theme="dark"] .surface-bento {
+  background-color: #151c30;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .dark-card-surface {
+  background-color: #151c30;
+  background-image: linear-gradient(
+    145deg,
+    rgba(28, 39, 64, 0.55) 0%,
+    rgba(21, 28, 48, 0.96) 55%,
+    rgba(21, 28, 48, 0.98) 100%
+  );
+  border-color: #334155;
+}
+
+[data-theme="dark"] .dark-card-surface:hover {
+  border-color: #475569;
+}
+
+[data-theme="dark"] .dark-elevated-tile {
+  background-color: #1c2740;
+  background-image: none;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .dark-elevated-tile:hover {
+  background-color: #22304e;
+  border-color: #475569;
+}
+
+[data-theme="dark"] .dark-hero-chrome {
+  background-image: linear-gradient(
+    90deg,
+    rgba(167, 139, 250, 0.13) 0%,
+    rgba(244, 114, 182, 0.08) 50%,
+    rgba(96, 165, 250, 0.13) 100%
+  );
+  border-color: #334155;
+}
+
+[data-theme="dark"] .dark-grad-note {
+  background-color: #1c2740;
+  border-color: rgba(252, 211, 77, 0.35);
+}
+
+[data-theme="dark"] .dark-grad-note:hover {
+  border-color: rgba(252, 211, 77, 0.58);
+}
+
+[data-theme="dark"] .dark-nav-bar {
+  background-color: rgba(21, 28, 48, 0.9);
+  border-color: #334155;
+  box-shadow: 0 12px 32px -14px rgba(2, 6, 23, 0.72);
+}
+
+[data-theme="dark"] .dark-nav-track {
+  background-color: #0f1629;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .dark-nav-active {
+  background-image: linear-gradient(
+    90deg,
+    rgba(167, 139, 250, 0.24) 0%,
+    rgba(96, 165, 250, 0.22) 100%
+  );
+  border-color: rgba(167, 139, 250, 0.55);
+}
+
+[data-theme="dark"] .dark-skill-pill {
+  background-color: #1c2740;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .dark-skill-pill:hover {
+  background-color: #253456;
+  border-color: #60a5fa;
+}
+
+[data-theme="dark"] .dark-badge-soft {
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .dark-badge-outline {
+  background-color: #1c2740;
+  border-color: #475569;
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .dark-badge-sticker {
+  border-color: rgba(11, 16, 32, 0.55);
+  color: #0b1020;
+}
+
+[data-theme="dark"] .dark-postage-stamp {
+  background-image: linear-gradient(
+    135deg,
+    rgba(167, 139, 250, 0.22) 0%,
+    rgba(244, 114, 182, 0.2) 100%
+  );
+  border-color: rgba(167, 139, 250, 0.5);
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .dark-hero-studio {
+  border-color: #334155;
+  background-image: linear-gradient(
+    180deg,
+    rgba(28, 39, 64, 0.72) 0%,
+    rgba(21, 28, 48, 0.65) 100%
+  );
+}
+
+[data-theme="dark"] .dark-back-to-top {
+  background-color: #a78bfa;
+  border-color: #c4b5fd;
+  color: #0b1020;
+}
+
+[data-theme="dark"] .dark-back-to-top:hover {
+  background-color: #c4b5fd;
+  border-color: #ddd6fe;
+  color: #0b1020;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -218,14 +218,14 @@ function ExploreWorldSection() {
                   whileHover={{ y: -3 }}
                   transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                   className={cn(
-                    'group relative flex h-full flex-col gap-2.5 overflow-hidden rounded-[var(--radius-bento)] border p-4 shadow-bento transition-shadow hover:shadow-bento-hover',
+                    'dark-card-surface group relative flex h-full flex-col gap-2.5 overflow-hidden rounded-[var(--radius-bento)] border p-4 shadow-bento transition-all hover:shadow-bento-hover',
                     area.cardClass,
                   )}
                 >
                   <div className="flex items-center gap-3">
                     <span
                       className={cn(
-                        'inline-flex size-10 shrink-0 items-center justify-center rounded-xl border shadow-sticker-sm transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-6',
+                        'dark-elevated-tile inline-flex size-10 shrink-0 items-center justify-center rounded-xl border shadow-sticker-sm transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-6',
                         BADGE_BG[area.icon] ?? BADGE_BG.devops,
                       )}
                     >
