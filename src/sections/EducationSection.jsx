@@ -137,6 +137,16 @@ function CourseIcon({ type }) {
   }
 }
 
+const EDU_CARD_THEMES = {
+  lavender:
+    'border-lavender/55 bg-gradient-to-br from-cream/96 via-cream/95 to-lavender-soft/45',
+  sky: 'border-sky-blue/65 bg-gradient-to-br from-cream/96 via-cream/95 to-sky-blue-soft/45',
+  pink: 'border-soft-pink/65 bg-gradient-to-br from-cream/96 via-cream/95 to-soft-pink-soft/45',
+  butter:
+    'border-butter/80 bg-gradient-to-br from-cream/96 via-cream/95 to-butter-soft/45',
+  neutral: 'border-deep-purple/12 bg-cream/95',
+}
+
 const CERT_CARD_THEMES = {
   lavender:
     'bg-gradient-to-br from-lavender-soft/95 via-cream/95 to-sky-blue-soft/45 border-lavender/70',
@@ -164,13 +174,11 @@ function EducationSection() {
       className="scroll-mt-24 py-[var(--space-section-y)]"
     >
       <div className="universe-container">
-        <div className="grid grid-cols-1 gap-[var(--space-bento-gap)] lg:grid-cols-12">
-          {/* Left Column — Education */}
+        <div className="flex flex-col gap-[var(--space-bento-gap)]">
+          {/* Row 1 — Education */}
           {hasEducation ? (
-            <Reveal
-              className={hasCertifications ? 'lg:col-span-5' : 'lg:col-span-12'}
-            >
-              <div className="surface-bento relative h-full overflow-hidden bg-gradient-to-br from-sky-blue-soft/60 via-cream/95 to-lavender-soft/55 p-5 space-y-4">
+            <Reveal>
+              <div className="surface-bento relative overflow-hidden bg-gradient-to-br from-sky-blue-soft/60 via-cream/95 to-lavender-soft/55 p-5 sm:p-6 space-y-4">
                 <div
                   aria-hidden="true"
                   className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#38BDF8] via-[#BCA5F5] to-[#F472B6]"
@@ -185,7 +193,12 @@ function EducationSection() {
                   highlightTone="lavender"
                 />
 
-                <div className="space-y-3">
+                <div
+                  className={cn(
+                    'grid grid-cols-1 gap-3.5',
+                    education.length > 1 && 'md:grid-cols-2',
+                  )}
+                >
                   {education.map((edu) => {
                     const logoSrc = resolveAsset({
                       url: edu.logoUrl,
@@ -196,7 +209,10 @@ function EducationSection() {
                     return (
                       <article
                         key={edu.id}
-                        className="group flex items-center justify-between gap-3 rounded-2xl border border-deep-purple/12 bg-cream/92 p-3.5 shadow-bento transition-all hover:-translate-y-0.5 hover:shadow-bento-hover"
+                        className={cn(
+                          'group flex items-center justify-between gap-3.5 rounded-2xl border p-4 shadow-bento transition-all hover:-translate-y-0.5 hover:shadow-bento-hover',
+                          EDU_CARD_THEMES[edu.tone] ?? EDU_CARD_THEMES.neutral,
+                        )}
                       >
                         <div className="flex min-w-0 items-center gap-3.5">
                           {logoSrc ? (
@@ -216,16 +232,16 @@ function EducationSection() {
                             </div>
                           ) : null}
                           <div className="min-w-0">
-                            <h3 className="font-display text-sm font-bold leading-snug text-deep-purple">
+                            <h3 className="font-display text-sm sm:text-[0.95rem] font-bold leading-snug text-deep-purple">
                               {edu.degree}
                             </h3>
-                            <p className="text-xs text-ink-muted">
+                            <p className="mt-0.5 text-xs sm:text-[0.82rem] text-ink-muted">
                               {edu.institution}
                             </p>
                           </div>
                         </div>
 
-                        <Badge tone={edu.tone} size="sm" mono>
+                        <Badge tone={edu.tone} size="sm" mono className="shrink-0">
                           {edu.status}
                         </Badge>
                       </article>
@@ -236,15 +252,12 @@ function EducationSection() {
             </Reveal>
           ) : null}
 
-          {/* Right Column — Certifications with Official Platform Logos + Unique Course Icons */}
+          {/* Row 2 — Certifications with Official Platform Logos + Unique Course Icons */}
           {hasCertifications ? (
-            <Reveal
-              delay={hasEducation ? 0.05 : 0}
-              className={hasEducation ? 'lg:col-span-7' : 'lg:col-span-12'}
-            >
+            <Reveal delay={hasEducation ? 0.05 : 0}>
               <div
                 id="certifications"
-                className="surface-bento relative h-full overflow-hidden p-5 space-y-4 scroll-mt-24"
+                className="surface-bento relative overflow-hidden bg-gradient-to-br from-soft-pink-soft/35 via-cream/95 to-butter-soft/45 p-5 sm:p-6 space-y-4 scroll-mt-24"
               >
                 <div
                   aria-hidden="true"
@@ -312,14 +325,14 @@ function EducationSection() {
                   ) : null}
                 </div>
 
-                <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {certifications.map((cert) => (
                     <motion.li
                       key={cert.id}
                       whileHover={{ y: -2 }}
                       transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                       className={cn(
-                        'group flex items-center gap-3 rounded-2xl border p-3 shadow-bento transition-shadow hover:shadow-bento-hover',
+                        'group flex items-center gap-3 rounded-2xl border p-3.5 shadow-bento transition-shadow hover:shadow-bento-hover',
                         CERT_CARD_THEMES[cert.tone] ?? CERT_CARD_THEMES.lavender,
                       )}
                     >
@@ -327,10 +340,10 @@ function EducationSection() {
                         <CourseIcon type={cert.iconType} />
                       </span>
                       <div className="min-w-0">
-                        <p className="font-display text-xs sm:text-[0.85rem] font-bold leading-snug text-deep-purple">
+                        <p className="font-display text-xs sm:text-[0.86rem] font-bold leading-snug text-deep-purple">
                           {cert.title}
                         </p>
-                        <p className="mt-0.5 inline-flex items-center gap-1 text-[0.72rem] text-ink-muted">
+                        <p className="mt-0.5 flex items-center gap-1 text-[0.72rem] text-ink-muted">
                           <BadgeCheck
                             className="size-3 shrink-0 text-deep-purple/70"
                             aria-hidden="true"
