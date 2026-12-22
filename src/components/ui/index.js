@@ -1,7 +1,6 @@
 export { default as BackToTop } from './BackToTop.jsx'
 export { default as Badge } from './Badge.jsx'
 export { default as Button } from './Button.jsx'
-export { default as CvModal } from './CvModal.jsx'
 export { default as HeroVisual } from './HeroVisual.jsx'
 export { default as ProjectModal } from './ProjectModal.jsx'
 export { default as ProjectPreview } from './ProjectPreview.jsx'

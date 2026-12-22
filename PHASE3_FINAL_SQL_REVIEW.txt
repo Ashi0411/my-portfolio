@@ -1,0 +1,2041 @@
+================================================================================
+PHASE 3 FINAL SQL REVIEW REPORT
+Project: MyPortfolio (ashi.dev — Savishka Ashinshana Personal Portfolio)
+Status: Prepared & statically audited. NOT executed on Supabase. NOT committed.
+================================================================================
+
+FILES INCLUDED FROM supabase/:
+  - supabase/README.md
+  - supabase/migrations/001_initial_schema.sql
+  - supabase/migrations/002_rls_policies.sql
+  - supabase/migrations/003_storage_buckets.sql
+  - supabase/seed.sql
+  - supabase/verify_migration.sql
+
+================================================================================
+LATEST STATIC AUDIT RESULTS
+================================================================================
+=== PHASE 3 REMEDIATION STATIC AUDIT ===
+OK: Tables & RLS verified: 13/13
+OK: Child-table parent-publication RLS verified: social_links, project_technologies, skills
+OK: admin_users anti-escalation & non-circular RLS verified
+OK: contact_messages isolation verified (0 anon policies/grants, 0 client INSERT)
+OK: Storage bucket drift guard & admin-only enumeration policies verified (4 policies)
+OK: 100% slug & composite-key parity verified across portfolio.js, seed.sql, and verify_migration.sql
+
+ALL REMEDIATION STATIC CHECKS PASSED (0 errors).
+
+================================================================================
+SECTION 1: supabase/migrations/001_initial_schema.sql
+Path: supabase/migrations/001_initial_schema.sql (396 lines)
+--------------------------------------------------------------------------------
+-- =============================================================================
+-- Migration 001: Initial Normalized Portfolio Schema
+-- Project: ashi.dev (Savishka Ashinshana Personal Portfolio)
+-- Safety: Additive only (no DROP TABLE statements). Safe to inspect & review.
+-- =============================================================================
+
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+-- Private schema for internal authorization & trigger helper functions
+-- (not exposed via Supabase Data API)
+CREATE SCHEMA IF NOT EXISTS private;
+REVOKE ALL ON SCHEMA private FROM PUBLIC;
+
+-- Shared updated_at trigger function
+CREATE OR REPLACE FUNCTION private.set_updated_at()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$;
+
+-- =============================================================================
+-- 1. admin_users (Explicit RBAC registry — never trust auth.uid() alone)
+-- =============================================================================
+CREATE TABLE IF NOT EXISTS public.admin_users (
+  user_id    uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  email      text NOT NULL UNIQUE
+               CHECK (
+                 char_length(trim(email)) BETWEEN 5 AND 254
+                 AND trim(email) ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'
+               ),
+  role       text NOT NULL DEFAULT 'admin' CHECK (role IN ('admin', 'super_admin')),
+  is_active  boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_admin_users_active
+  ON public.admin_users (user_id)
+  WHERE is_active = true;
+
+DROP TRIGGER IF EXISTS trg_admin_users_updated_at ON public.admin_users;
+CREATE TRIGGER trg_admin_users_updated_at
+  BEFORE UPDATE ON public.admin_users
+  FOR EACH ROW EXECUTE FUNCTION private.set_updated_at();
+
+-- =============================================================================
+-- 2. profiles (Primary identity, hero copy, traits, CV & asset references)
+-- =============================================================================
+CREATE TABLE IF NOT EXISTS public.profiles (
+  id                  uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  slug                text NOT NULL UNIQUE CHECK (slug ~ '^[a-z0-9-]+$'),
+  brand_logo          text NOT NULL,
+  display_name        text NOT NULL,
+  short_name          text NOT NULL,
+  hero_greeting       text NOT NULL,
+  hero_heading_prefix text NOT NULL,
+  hero_heading_name   text NOT NULL,
+  professional_title  text NOT NULL,
+  degree              text NOT NULL,
+  university          text NOT NULL,
+  batch               text NOT NULL,
+  intro               text NOT NULL,
+  traits              jsonb NOT NULL DEFAULT '[]'::jsonb
+                        CHECK (jsonb_typeof(traits) = 'array'),
+  email               text NOT NULL
+                        CHECK (
+                          char_length(trim(email)) BETWEEN 5 AND 254
+                          AND trim(email) ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'
+                        ),
+  hero_image_key      text NOT NULL DEFAULT 'hero-developer',
+  hero_image_url      text CHECK (hero_image_url IS NULL OR hero_image_url ~ '^https://'),
+  cv_url              text CHECK (cv_url IS NULL OR cv_url ~ '^https://'),
+  closing_message     text NOT NULL,
+  is_published        boolean NOT NULL DEFAULT true,
+  created_at          timestamptz NOT NULL DEFAULT now(),
+  updated_at          timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_profiles_published
+  ON public.profiles (slug)
+  WHERE is_published = true;
+
+DROP TRIGGER IF EXISTS trg_profiles_updated_at ON public.profiles;
+CREATE TRIGGER trg_profiles_updated_at
+  BEFORE UPDATE ON public.profiles
+  FOR EACH ROW EXECUTE FUNCTION private.set_updated_at();
+
+-- =============================================================================
+-- 3. portfolio_settings (Flexible key-value configuration)
+-- =============================================================================
+CREATE TABLE IF NOT EXISTS public.portfolio_settings (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  setting_key   text NOT NULL UNIQUE CHECK (setting_key ~ '^[a-z0-9_]+$'),
+  setting_value jsonb NOT NULL,
+  is_public     boolean NOT NULL DEFAULT true,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  updated_at    timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_portfolio_settings_public
+  ON public.portfolio_settings (setting_key)
+  WHERE is_public = true;
+
+DROP TRIGGER IF EXISTS trg_portfolio_settings_updated_at ON public.portfolio_settings;
+CREATE TRIGGER trg_portfolio_settings_updated_at
+  BEFORE UPDATE ON public.portfolio_settings
+  FOR EACH ROW EXECUTE FUNCTION private.set_updated_at();
+
+-- =============================================================================
+-- 4. social_links (GitHub, LinkedIn, Email & future profiles)
+-- =============================================================================
+CREATE TABLE IF NOT EXISTS public.social_links (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  profile_id    uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  slug          text NOT NULL UNIQUE CHECK (slug ~ '^[a-z0-9-]+$'),
+  platform      text NOT NULL,
+  label         text NOT NULL,
+  handle        text,
+  url           text NOT NULL CHECK (url ~ '^(https://|mailto:)'),
+  icon_key      text NOT NULL,
+  tone          text NOT NULL DEFAULT 'lavender'
+                  CHECK (tone IN ('lavender', 'sky', 'pink', 'butter', 'neutral')),
+  display_order integer NOT NULL DEFAULT 0,
+  is_published  boolean NOT NULL DEFAULT true,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  updated_at    timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_social_links_profile_id
+  ON public.social_links (profile_id);
+
+CREATE INDEX IF NOT EXISTS idx_social_links_published_order
+  ON public.social_links (display_order)
+  WHERE is_published = true;
+
+DROP TRIGGER IF EXISTS trg_social_links_updated_at ON public.social_links;
+CREATE TRIGGER trg_social_links_updated_at
+  BEFORE UPDATE ON public.social_links
+  FOR EACH ROW EXECUTE FUNCTION private.set_updated_at();
+
+-- =============================================================================
+-- 5. career_interests ("What I'm Exploring" — 7 IT paths)
+-- =============================================================================
+CREATE TABLE IF NOT EXISTS public.career_interests (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  slug          text NOT NULL UNIQUE CHECK (slug ~ '^[a-z0-9-]+$'),
+  title         text NOT NULL,
+  note          text NOT NULL,
+  icon_key      text NOT NULL,
+  tone          text NOT NULL DEFAULT 'lavender'
+                  CHECK (tone IN ('lavender', 'sky', 'pink', 'butter', 'neutral')),
+  display_order integer NOT NULL DEFAULT 0,
+  is_published  boolean NOT NULL DEFAULT true,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  updated_at    timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_career_interests_published_order
+  ON public.career_interests (display_order)
+  WHERE is_published = true;
+
+DROP TRIGGER IF EXISTS trg_career_interests_updated_at ON public.career_interests;
+CREATE TRIGGER trg_career_interests_updated_at
+  BEFORE UPDATE ON public.career_interests
+  FOR EACH ROW EXECUTE FUNCTION private.set_updated_at();
+
+-- =============================================================================
+-- 6. projects (Individual & Group projects with local asset + Storage support)
+-- =============================================================================
+CREATE TABLE IF NOT EXISTS public.projects (
+  id                     uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  slug                   text NOT NULL UNIQUE CHECK (slug ~ '^[a-z0-9-]+$'),
+  project_type           text NOT NULL CHECK (project_type IN ('individual', 'group')),
+  ownership_label        text NOT NULL,
+  platform_badge         text,
+  title                  text NOT NULL,
+  category               text NOT NULL,
+  description            text NOT NULL,
+  role                   text NOT NULL,
+  tone                   text NOT NULL DEFAULT 'lavender'
+                           CHECK (tone IN ('lavender', 'sky', 'pink', 'butter', 'neutral')),
+  preview_type           text NOT NULL,
+  image_key              text,
+  image_url              text CHECK (image_url IS NULL OR image_url ~ '^https://'),
+  github_url             text CHECK (github_url IS NULL OR github_url ~ '^https://'),
+  secondary_github_url   text CHECK (secondary_github_url IS NULL OR secondary_github_url ~ '^https://'),
+  secondary_github_label text,
+  live_url               text CHECK (live_url IS NULL OR live_url ~ '^https://'),
+  repo_private_note      boolean NOT NULL DEFAULT false,
+  show_in_hero           boolean NOT NULL DEFAULT false,
+  hero_order             integer NOT NULL DEFAULT 0,
+  display_order          integer NOT NULL DEFAULT 0,
+  is_published           boolean NOT NULL DEFAULT true,
+  created_at             timestamptz NOT NULL DEFAULT now(),
+  updated_at             timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_projects_published_type_order
+  ON public.projects (project_type, display_order)
+  WHERE is_published = true;
+
+CREATE INDEX IF NOT EXISTS idx_projects_hero_order
+  ON public.projects (hero_order)
+  WHERE is_published = true AND show_in_hero = true;
+
+DROP TRIGGER IF EXISTS trg_projects_updated_at ON public.projects;
+CREATE TRIGGER trg_projects_updated_at
+  BEFORE UPDATE ON public.projects
+  FOR EACH ROW EXECUTE FUNCTION private.set_updated_at();
+
+-- =============================================================================
+-- 7. project_technologies (Normalized tech tags per project)
+-- =============================================================================
+CREATE TABLE IF NOT EXISTS public.project_technologies (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  project_id    uuid NOT NULL REFERENCES public.projects(id) ON DELETE CASCADE,
+  name          text NOT NULL CHECK (char_length(trim(name)) > 0),
+  display_order integer NOT NULL DEFAULT 0,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (project_id, name)
+);
+
+CREATE INDEX IF NOT EXISTS idx_project_technologies_project_id
+  ON public.project_technologies (project_id, display_order);
+
+-- =============================================================================
+-- 8. skill_categories (6 colourful skill buckets)
+-- =============================================================================
+CREATE TABLE IF NOT EXISTS public.skill_categories (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  slug          text NOT NULL UNIQUE CHECK (slug ~ '^[a-z0-9-]+$'),
+  title         text NOT NULL,
+  icon_key      text NOT NULL,
+  tone          text NOT NULL DEFAULT 'lavender'
+                  CHECK (tone IN ('lavender', 'sky', 'pink', 'butter', 'neutral')),
+  display_order integer NOT NULL DEFAULT 0,
+  is_published  boolean NOT NULL DEFAULT true,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  updated_at    timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_skill_categories_published_order
+  ON public.skill_categories (display_order)
+  WHERE is_published = true;
+
+DROP TRIGGER IF EXISTS trg_skill_categories_updated_at ON public.skill_categories;
+CREATE TRIGGER trg_skill_categories_updated_at
+  BEFORE UPDATE ON public.skill_categories
+  FOR EACH ROW EXECUTE FUNCTION private.set_updated_at();
+
+-- =============================================================================
+-- 9. skills (Normalized skills linked to skill_categories)
+-- =============================================================================
+CREATE TABLE IF NOT EXISTS public.skills (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  category_id   uuid NOT NULL REFERENCES public.skill_categories(id) ON DELETE CASCADE,
+  name          text NOT NULL CHECK (char_length(trim(name)) > 0),
+  display_order integer NOT NULL DEFAULT 0,
+  is_published  boolean NOT NULL DEFAULT true,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  updated_at    timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (category_id, name)
+);
+
+CREATE INDEX IF NOT EXISTS idx_skills_category_id
+  ON public.skills (category_id, display_order);
+
+DROP TRIGGER IF EXISTS trg_skills_updated_at ON public.skills;
+CREATE TRIGGER trg_skills_updated_at
+  BEFORE UPDATE ON public.skills
+  FOR EACH ROW EXECUTE FUNCTION private.set_updated_at();
+
+-- =============================================================================
+-- 10. education (Academic qualifications with institution logo references)
+-- =============================================================================
+CREATE TABLE IF NOT EXISTS public.education (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  slug          text NOT NULL UNIQUE CHECK (slug ~ '^[a-z0-9-]+$'),
+  monogram      text NOT NULL,
+  degree        text NOT NULL,
+  institution   text NOT NULL,
+  status        text NOT NULL,
+  logo_key      text,
+  logo_url      text CHECK (logo_url IS NULL OR logo_url ~ '^https://'),
+  tone          text NOT NULL DEFAULT 'lavender'
+                  CHECK (tone IN ('lavender', 'sky', 'pink', 'butter', 'neutral')),
+  display_order integer NOT NULL DEFAULT 0,
+  is_published  boolean NOT NULL DEFAULT true,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  updated_at    timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_education_published_order
+  ON public.education (display_order)
+  WHERE is_published = true;
+
+DROP TRIGGER IF EXISTS trg_education_updated_at ON public.education;
+CREATE TRIGGER trg_education_updated_at
+  BEFORE UPDATE ON public.education
+  FOR EACH ROW EXECUTE FUNCTION private.set_updated_at();
+
+-- =============================================================================
+-- 11. certifications (Courses & credentials with distinct icon keys)
+-- =============================================================================
+CREATE TABLE IF NOT EXISTS public.certifications (
+  id                    uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  slug                  text NOT NULL UNIQUE CHECK (slug ~ '^[a-z0-9-]+$'),
+  title                 text NOT NULL,
+  issuer                text NOT NULL,
+  icon_type             text NOT NULL,
+  tone                  text NOT NULL DEFAULT 'lavender'
+                          CHECK (tone IN ('lavender', 'sky', 'pink', 'butter', 'neutral')),
+  credential_url        text CHECK (credential_url IS NULL OR credential_url ~ '^https://'),
+  certificate_image_url text CHECK (certificate_image_url IS NULL OR certificate_image_url ~ '^https://'),
+  display_order         integer NOT NULL DEFAULT 0,
+  is_published          boolean NOT NULL DEFAULT true,
+  created_at            timestamptz NOT NULL DEFAULT now(),
+  updated_at            timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_certifications_published_order
+  ON public.certifications (display_order)
+  WHERE is_published = true;
+
+DROP TRIGGER IF EXISTS trg_certifications_updated_at ON public.certifications;
+CREATE TRIGGER trg_certifications_updated_at
+  BEFORE UPDATE ON public.certifications
+  FOR EACH ROW EXECUTE FUNCTION private.set_updated_at();
+
+-- =============================================================================
+-- 12. activities ("Beyond the Classroom" — NAIA & NSBM IEEE)
+-- =============================================================================
+CREATE TABLE IF NOT EXISTS public.activities (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  slug          text NOT NULL UNIQUE CHECK (slug ~ '^[a-z0-9-]+$'),
+  title         text NOT NULL,
+  role          text NOT NULL,
+  note          text NOT NULL,
+  logo_key      text,
+  logo_url      text CHECK (logo_url IS NULL OR logo_url ~ '^https://'),
+  logo_alt      text,
+  tags          text[] NOT NULL DEFAULT '{}',
+  tone          text NOT NULL DEFAULT 'lavender'
+                  CHECK (tone IN ('lavender', 'sky', 'pink', 'butter', 'neutral')),
+  display_order integer NOT NULL DEFAULT 0,
+  is_published  boolean NOT NULL DEFAULT true,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  updated_at    timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_activities_published_order
+  ON public.activities (display_order)
+  WHERE is_published = true;
+
+DROP TRIGGER IF EXISTS trg_activities_updated_at ON public.activities;
+CREATE TRIGGER trg_activities_updated_at
+  BEFORE UPDATE ON public.activities
+  FOR EACH ROW EXECUTE FUNCTION private.set_updated_at();
+
+-- =============================================================================
+-- 13. contact_messages (Private admin inbox; inserts via future Edge Function)
+-- =============================================================================
+CREATE TABLE IF NOT EXISTS public.contact_messages (
+  id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  sender_name  text NOT NULL CHECK (char_length(trim(sender_name)) BETWEEN 2 AND 100),
+  sender_email text NOT NULL
+                 CHECK (
+                   char_length(trim(sender_email)) BETWEEN 5 AND 254
+                   AND trim(sender_email) ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'
+                 ),
+  message      text NOT NULL CHECK (char_length(trim(message)) BETWEEN 5 AND 3000),
+  status       text NOT NULL DEFAULT 'unread'
+                 CHECK (status IN ('unread', 'read', 'archived', 'spam')),
+  ip_hash      text,
+  user_agent   text,
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  updated_at   timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_contact_messages_status_created
+  ON public.contact_messages (status, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_contact_messages_ip_hash_created
+  ON public.contact_messages (ip_hash, created_at DESC)
+  WHERE ip_hash IS NOT NULL;
+
+DROP TRIGGER IF EXISTS trg_contact_messages_updated_at ON public.contact_messages;
+CREATE TRIGGER trg_contact_messages_updated_at
+  BEFORE UPDATE ON public.contact_messages
+  FOR EACH ROW EXECUTE FUNCTION private.set_updated_at();
+
+[END OF supabase/migrations/001_initial_schema.sql]
+
+================================================================================
+SECTION 2: supabase/migrations/002_rls_policies.sql
+Path: supabase/migrations/002_rls_policies.sql (515 lines)
+--------------------------------------------------------------------------------
+-- =============================================================================
+-- Migration 002: Row Level Security (RLS) & Dedicated Admin Authorization
+-- Project: ashi.dev (Savishka Ashinshana Personal Portfolio)
+--
+-- Security principles enforced:
+--   1. Every exposed table in `public` has RLS enabled.
+--   2. `private.is_admin()` lives in the non-exposed `private` schema, uses
+--      SECURITY DEFINER with `SET search_path = ''`, and checks `(select auth.uid())`
+--      against `public.admin_users` — preventing circular RLS dependencies.
+--   3. Regular authenticated users are NEVER treated as administrators.
+--   4. Public (`anon`) users can read ONLY published portfolio content.
+--   5. `contact_messages` has ZERO public access (no anon SELECT/INSERT/UPDATE/DELETE).
+--   6. Every policy uses `TO anon` / `TO authenticated` (never deprecated `auth.role()`).
+-- =============================================================================
+
+-- Restrict `private` schema strictly to `authenticated` and `service_role`
+REVOKE ALL ON SCHEMA private FROM PUBLIC, anon;
+GRANT USAGE ON SCHEMA private TO authenticated, service_role;
+
+CREATE OR REPLACE FUNCTION private.is_admin()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.admin_users AS au
+    WHERE au.user_id = (SELECT auth.uid())
+      AND au.is_active = true
+  );
+$$;
+
+REVOKE ALL ON FUNCTION private.is_admin() FROM PUBLIC;
+REVOKE ALL ON FUNCTION private.is_admin() FROM anon;
+GRANT EXECUTE ON FUNCTION private.is_admin() TO authenticated, service_role;
+
+REVOKE ALL ON FUNCTION private.set_updated_at() FROM PUBLIC;
+REVOKE ALL ON FUNCTION private.set_updated_at() FROM anon;
+GRANT EXECUTE ON FUNCTION private.set_updated_at() TO authenticated, service_role;
+
+-- Explicit least-privilege table grants for Supabase Data API roles
+-- Revoke default privileges first so `anon` holds ONLY `SELECT` on content tables
+-- (and RLS further restricts which rows each role can access or mutate).
+REVOKE ALL ON
+  public.profiles,
+  public.portfolio_settings,
+  public.social_links,
+  public.career_interests,
+  public.projects,
+  public.project_technologies,
+  public.skill_categories,
+  public.skills,
+  public.education,
+  public.certifications,
+  public.activities
+FROM PUBLIC, anon, authenticated;
+
+GRANT SELECT ON
+  public.profiles,
+  public.portfolio_settings,
+  public.social_links,
+  public.career_interests,
+  public.projects,
+  public.project_technologies,
+  public.skill_categories,
+  public.skills,
+  public.education,
+  public.certifications,
+  public.activities
+TO anon, authenticated;
+
+GRANT INSERT, UPDATE, DELETE ON
+  public.profiles,
+  public.portfolio_settings,
+  public.social_links,
+  public.career_interests,
+  public.projects,
+  public.project_technologies,
+  public.skill_categories,
+  public.skills,
+  public.education,
+  public.certifications,
+  public.activities
+TO authenticated;
+
+-- Admin self-verification lookup only (no client-side writes to admin_users)
+REVOKE ALL ON public.admin_users FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON public.admin_users TO authenticated;
+
+-- Private inbox: zero privileges for `anon`; admin-only via RLS for `authenticated`
+REVOKE ALL ON public.contact_messages FROM PUBLIC, anon, authenticated;
+GRANT SELECT, UPDATE, DELETE ON public.contact_messages TO authenticated;
+
+-- =============================================================================
+-- Enable RLS on all 13 public tables
+-- =============================================================================
+ALTER TABLE public.admin_users          ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.profiles             ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.portfolio_settings   ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.social_links         ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.career_interests     ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.projects             ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.project_technologies ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.skill_categories     ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.skills               ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.education            ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.certifications       ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.activities           ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.contact_messages     ENABLE ROW LEVEL SECURITY;
+
+-- =============================================================================
+-- 1. admin_users (No circular call to private.is_admin())
+-- =============================================================================
+DROP POLICY IF EXISTS "admin_users_select_own" ON public.admin_users;
+CREATE POLICY "admin_users_select_own"
+  ON public.admin_users
+  FOR SELECT
+  TO authenticated
+  USING (user_id = (SELECT auth.uid()));
+
+-- =============================================================================
+-- 2. profiles
+-- =============================================================================
+DROP POLICY IF EXISTS "profiles_anon_select" ON public.profiles;
+CREATE POLICY "profiles_anon_select"
+  ON public.profiles FOR SELECT TO anon
+  USING (is_published = true);
+
+DROP POLICY IF EXISTS "profiles_auth_select" ON public.profiles;
+CREATE POLICY "profiles_auth_select"
+  ON public.profiles FOR SELECT TO authenticated
+  USING (is_published = true OR (SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "profiles_admin_insert" ON public.profiles;
+CREATE POLICY "profiles_admin_insert"
+  ON public.profiles FOR INSERT TO authenticated
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "profiles_admin_update" ON public.profiles;
+CREATE POLICY "profiles_admin_update"
+  ON public.profiles FOR UPDATE TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "profiles_admin_delete" ON public.profiles;
+CREATE POLICY "profiles_admin_delete"
+  ON public.profiles FOR DELETE TO authenticated
+  USING ((SELECT private.is_admin()));
+
+-- =============================================================================
+-- 3. portfolio_settings
+-- =============================================================================
+DROP POLICY IF EXISTS "settings_anon_select" ON public.portfolio_settings;
+CREATE POLICY "settings_anon_select"
+  ON public.portfolio_settings FOR SELECT TO anon
+  USING (is_public = true);
+
+DROP POLICY IF EXISTS "settings_auth_select" ON public.portfolio_settings;
+CREATE POLICY "settings_auth_select"
+  ON public.portfolio_settings FOR SELECT TO authenticated
+  USING (is_public = true OR (SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "settings_admin_insert" ON public.portfolio_settings;
+CREATE POLICY "settings_admin_insert"
+  ON public.portfolio_settings FOR INSERT TO authenticated
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "settings_admin_update" ON public.portfolio_settings;
+CREATE POLICY "settings_admin_update"
+  ON public.portfolio_settings FOR UPDATE TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "settings_admin_delete" ON public.portfolio_settings;
+CREATE POLICY "settings_admin_delete"
+  ON public.portfolio_settings FOR DELETE TO authenticated
+  USING ((SELECT private.is_admin()));
+
+-- =============================================================================
+-- 4. social_links (Child of profiles: visible publicly only when parent profile is published)
+-- =============================================================================
+DROP POLICY IF EXISTS "social_links_anon_select" ON public.social_links;
+CREATE POLICY "social_links_anon_select"
+  ON public.social_links FOR SELECT TO anon
+  USING (
+    is_published = true
+    AND EXISTS (
+      SELECT 1
+      FROM public.profiles AS p
+      WHERE p.id = social_links.profile_id
+        AND p.is_published = true
+    )
+  );
+
+DROP POLICY IF EXISTS "social_links_auth_select" ON public.social_links;
+CREATE POLICY "social_links_auth_select"
+  ON public.social_links FOR SELECT TO authenticated
+  USING (
+    (
+      is_published = true
+      AND EXISTS (
+        SELECT 1
+        FROM public.profiles AS p
+        WHERE p.id = social_links.profile_id
+          AND p.is_published = true
+      )
+    )
+    OR (SELECT private.is_admin())
+  );
+
+DROP POLICY IF EXISTS "social_links_admin_insert" ON public.social_links;
+CREATE POLICY "social_links_admin_insert"
+  ON public.social_links FOR INSERT TO authenticated
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "social_links_admin_update" ON public.social_links;
+CREATE POLICY "social_links_admin_update"
+  ON public.social_links FOR UPDATE TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "social_links_admin_delete" ON public.social_links;
+CREATE POLICY "social_links_admin_delete"
+  ON public.social_links FOR DELETE TO authenticated
+  USING ((SELECT private.is_admin()));
+
+-- =============================================================================
+-- 5. career_interests
+-- =============================================================================
+DROP POLICY IF EXISTS "career_interests_anon_select" ON public.career_interests;
+CREATE POLICY "career_interests_anon_select"
+  ON public.career_interests FOR SELECT TO anon
+  USING (is_published = true);
+
+DROP POLICY IF EXISTS "career_interests_auth_select" ON public.career_interests;
+CREATE POLICY "career_interests_auth_select"
+  ON public.career_interests FOR SELECT TO authenticated
+  USING (is_published = true OR (SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "career_interests_admin_insert" ON public.career_interests;
+CREATE POLICY "career_interests_admin_insert"
+  ON public.career_interests FOR INSERT TO authenticated
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "career_interests_admin_update" ON public.career_interests;
+CREATE POLICY "career_interests_admin_update"
+  ON public.career_interests FOR UPDATE TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "career_interests_admin_delete" ON public.career_interests;
+CREATE POLICY "career_interests_admin_delete"
+  ON public.career_interests FOR DELETE TO authenticated
+  USING ((SELECT private.is_admin()));
+
+-- =============================================================================
+-- 6. projects
+-- =============================================================================
+DROP POLICY IF EXISTS "projects_anon_select" ON public.projects;
+CREATE POLICY "projects_anon_select"
+  ON public.projects FOR SELECT TO anon
+  USING (is_published = true);
+
+DROP POLICY IF EXISTS "projects_auth_select" ON public.projects;
+CREATE POLICY "projects_auth_select"
+  ON public.projects FOR SELECT TO authenticated
+  USING (is_published = true OR (SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "projects_admin_insert" ON public.projects;
+CREATE POLICY "projects_admin_insert"
+  ON public.projects FOR INSERT TO authenticated
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "projects_admin_update" ON public.projects;
+CREATE POLICY "projects_admin_update"
+  ON public.projects FOR UPDATE TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "projects_admin_delete" ON public.projects;
+CREATE POLICY "projects_admin_delete"
+  ON public.projects FOR DELETE TO authenticated
+  USING ((SELECT private.is_admin()));
+
+-- =============================================================================
+-- 7. project_technologies (Visible publicly only when parent project is published)
+-- =============================================================================
+DROP POLICY IF EXISTS "project_tech_anon_select" ON public.project_technologies;
+CREATE POLICY "project_tech_anon_select"
+  ON public.project_technologies FOR SELECT TO anon
+  USING (
+    EXISTS (
+      SELECT 1
+      FROM public.projects AS p
+      WHERE p.id = project_technologies.project_id
+        AND p.is_published = true
+    )
+  );
+
+DROP POLICY IF EXISTS "project_tech_auth_select" ON public.project_technologies;
+CREATE POLICY "project_tech_auth_select"
+  ON public.project_technologies FOR SELECT TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1
+      FROM public.projects AS p
+      WHERE p.id = project_technologies.project_id
+        AND p.is_published = true
+    )
+    OR (SELECT private.is_admin())
+  );
+
+DROP POLICY IF EXISTS "project_tech_admin_insert" ON public.project_technologies;
+CREATE POLICY "project_tech_admin_insert"
+  ON public.project_technologies FOR INSERT TO authenticated
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "project_tech_admin_update" ON public.project_technologies;
+CREATE POLICY "project_tech_admin_update"
+  ON public.project_technologies FOR UPDATE TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "project_tech_admin_delete" ON public.project_technologies;
+CREATE POLICY "project_tech_admin_delete"
+  ON public.project_technologies FOR DELETE TO authenticated
+  USING ((SELECT private.is_admin()));
+
+-- =============================================================================
+-- 8. skill_categories
+-- =============================================================================
+DROP POLICY IF EXISTS "skill_categories_anon_select" ON public.skill_categories;
+CREATE POLICY "skill_categories_anon_select"
+  ON public.skill_categories FOR SELECT TO anon
+  USING (is_published = true);
+
+DROP POLICY IF EXISTS "skill_categories_auth_select" ON public.skill_categories;
+CREATE POLICY "skill_categories_auth_select"
+  ON public.skill_categories FOR SELECT TO authenticated
+  USING (is_published = true OR (SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "skill_categories_admin_insert" ON public.skill_categories;
+CREATE POLICY "skill_categories_admin_insert"
+  ON public.skill_categories FOR INSERT TO authenticated
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "skill_categories_admin_update" ON public.skill_categories;
+CREATE POLICY "skill_categories_admin_update"
+  ON public.skill_categories FOR UPDATE TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "skill_categories_admin_delete" ON public.skill_categories;
+CREATE POLICY "skill_categories_admin_delete"
+  ON public.skill_categories FOR DELETE TO authenticated
+  USING ((SELECT private.is_admin()));
+
+-- =============================================================================
+-- 9. skills (Visible publicly only when both skill & category are published)
+-- =============================================================================
+DROP POLICY IF EXISTS "skills_anon_select" ON public.skills;
+CREATE POLICY "skills_anon_select"
+  ON public.skills FOR SELECT TO anon
+  USING (
+    is_published = true
+    AND EXISTS (
+      SELECT 1
+      FROM public.skill_categories AS c
+      WHERE c.id = skills.category_id
+        AND c.is_published = true
+    )
+  );
+
+DROP POLICY IF EXISTS "skills_auth_select" ON public.skills;
+CREATE POLICY "skills_auth_select"
+  ON public.skills FOR SELECT TO authenticated
+  USING (
+    (
+      is_published = true
+      AND EXISTS (
+        SELECT 1
+        FROM public.skill_categories AS c
+        WHERE c.id = skills.category_id
+          AND c.is_published = true
+      )
+    )
+    OR (SELECT private.is_admin())
+  );
+
+DROP POLICY IF EXISTS "skills_admin_insert" ON public.skills;
+CREATE POLICY "skills_admin_insert"
+  ON public.skills FOR INSERT TO authenticated
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "skills_admin_update" ON public.skills;
+CREATE POLICY "skills_admin_update"
+  ON public.skills FOR UPDATE TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "skills_admin_delete" ON public.skills;
+CREATE POLICY "skills_admin_delete"
+  ON public.skills FOR DELETE TO authenticated
+  USING ((SELECT private.is_admin()));
+
+-- =============================================================================
+-- 10. education
+-- =============================================================================
+DROP POLICY IF EXISTS "education_anon_select" ON public.education;
+CREATE POLICY "education_anon_select"
+  ON public.education FOR SELECT TO anon
+  USING (is_published = true);
+
+DROP POLICY IF EXISTS "education_auth_select" ON public.education;
+CREATE POLICY "education_auth_select"
+  ON public.education FOR SELECT TO authenticated
+  USING (is_published = true OR (SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "education_admin_insert" ON public.education;
+CREATE POLICY "education_admin_insert"
+  ON public.education FOR INSERT TO authenticated
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "education_admin_update" ON public.education;
+CREATE POLICY "education_admin_update"
+  ON public.education FOR UPDATE TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "education_admin_delete" ON public.education;
+CREATE POLICY "education_admin_delete"
+  ON public.education FOR DELETE TO authenticated
+  USING ((SELECT private.is_admin()));
+
+-- =============================================================================
+-- 11. certifications
+-- =============================================================================
+DROP POLICY IF EXISTS "certifications_anon_select" ON public.certifications;
+CREATE POLICY "certifications_anon_select"
+  ON public.certifications FOR SELECT TO anon
+  USING (is_published = true);
+
+DROP POLICY IF EXISTS "certifications_auth_select" ON public.certifications;
+CREATE POLICY "certifications_auth_select"
+  ON public.certifications FOR SELECT TO authenticated
+  USING (is_published = true OR (SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "certifications_admin_insert" ON public.certifications;
+CREATE POLICY "certifications_admin_insert"
+  ON public.certifications FOR INSERT TO authenticated
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "certifications_admin_update" ON public.certifications;
+CREATE POLICY "certifications_admin_update"
+  ON public.certifications FOR UPDATE TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "certifications_admin_delete" ON public.certifications;
+CREATE POLICY "certifications_admin_delete"
+  ON public.certifications FOR DELETE TO authenticated
+  USING ((SELECT private.is_admin()));
+
+-- =============================================================================
+-- 12. activities
+-- =============================================================================
+DROP POLICY IF EXISTS "activities_anon_select" ON public.activities;
+CREATE POLICY "activities_anon_select"
+  ON public.activities FOR SELECT TO anon
+  USING (is_published = true);
+
+DROP POLICY IF EXISTS "activities_auth_select" ON public.activities;
+CREATE POLICY "activities_auth_select"
+  ON public.activities FOR SELECT TO authenticated
+  USING (is_published = true OR (SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "activities_admin_insert" ON public.activities;
+CREATE POLICY "activities_admin_insert"
+  ON public.activities FOR INSERT TO authenticated
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "activities_admin_update" ON public.activities;
+CREATE POLICY "activities_admin_update"
+  ON public.activities FOR UPDATE TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "activities_admin_delete" ON public.activities;
+CREATE POLICY "activities_admin_delete"
+  ON public.activities FOR DELETE TO authenticated
+  USING ((SELECT private.is_admin()));
+
+-- =============================================================================
+-- 13. contact_messages (Completely inaccessible to public & non-admin users)
+-- Note: Public submissions will be inserted exclusively via the server-side
+-- `submit-contact` Edge Function using `service_role` in a later phase.
+-- =============================================================================
+DROP POLICY IF EXISTS "contact_messages_admin_select" ON public.contact_messages;
+CREATE POLICY "contact_messages_admin_select"
+  ON public.contact_messages FOR SELECT TO authenticated
+  USING ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "contact_messages_admin_update" ON public.contact_messages;
+CREATE POLICY "contact_messages_admin_update"
+  ON public.contact_messages FOR UPDATE TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "contact_messages_admin_delete" ON public.contact_messages;
+CREATE POLICY "contact_messages_admin_delete"
+  ON public.contact_messages FOR DELETE TO authenticated
+  USING ((SELECT private.is_admin()));
+
+[END OF supabase/migrations/002_rls_policies.sql]
+
+================================================================================
+SECTION 3: supabase/migrations/003_storage_buckets.sql
+Path: supabase/migrations/003_storage_buckets.sql (158 lines)
+--------------------------------------------------------------------------------
+-- =============================================================================
+-- Migration 003: Supabase Storage Buckets & Access Policies
+--
+-- Buckets & Visibility Rationale:
+--   1. portfolio-media (public = true, images <= 5 MB)
+--      Intentionally public so published project thumbnails, logos, and profile
+--      illustrations can load directly via CDN/public URLs for all visitors.
+--      Security note: `image/svg+xml` is allowed for vector logos; uploads are
+--      strictly admin-only and served from the isolated `*.supabase.co` origin,
+--      but only trusted/sanitized SVGs should ever be uploaded.
+--
+--   2. portfolio-cv (public = true, application/pdf <= 5 MB)
+--      Intentionally public ONLY because unauthenticated portfolio visitors
+--      are explicitly intended to download the published CV via `profiles.cv_url`.
+--      Security implications:
+--        - Anyone who knows a file's exact object URL in `portfolio-cv` can
+--          download it without authentication (Supabase public URLs bypass
+--          `storage.objects` SELECT RLS).
+--        - NEVER upload private documents, ID scans, sensitive personal details,
+--          or unpublished CV drafts to `portfolio-cv`.
+--        - If gated/expiring downloads or download auditing are ever desired,
+--          change `portfolio-cv` to `public = false` and serve short-lived
+--          signed URLs through a server-side Edge Function.
+--
+-- Enumeration Hardening:
+--   `storage.objects` SELECT is restricted to verified admins ONLY.
+--   Direct public URLs (`/storage/v1/object/public/<bucket>/<path>`) still work
+--   for visitors because `public = true`, while anonymous and non-admin users
+--   CANNOT call `storage.from(...).list()` to enumerate bucket contents.
+-- =============================================================================
+
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES
+  (
+    'portfolio-media',
+    'portfolio-media',
+    true,
+    5242880,
+    ARRAY['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml']
+  ),
+  (
+    'portfolio-cv',
+    'portfolio-cv',
+    true,
+    5242880,
+    ARRAY['application/pdf']
+  )
+ON CONFLICT (id) DO NOTHING;
+
+-- Do NOT silently assume ON CONFLICT DO NOTHING produced the expected bucket settings.
+-- Verify existing buckets match required `public`, `file_size_limit`, and `allowed_mime_types`.
+DO $$
+DECLARE
+  v_drift text;
+BEGIN
+  WITH expected(id, expected_public, expected_limit, expected_mimes) AS (
+    VALUES
+      (
+        'portfolio-media',
+        true,
+        5242880::bigint,
+        ARRAY['image/jpeg', 'image/png', 'image/svg+xml', 'image/webp']::text[]
+      ),
+      (
+        'portfolio-cv',
+        true,
+        5242880::bigint,
+        ARRAY['application/pdf']::text[]
+      )
+  ),
+  checked AS (
+    SELECT
+      e.id,
+      (b.id IS NOT NULL) AS exists_ok,
+      (b.public IS NOT DISTINCT FROM e.expected_public) AS public_ok,
+      (b.file_size_limit IS NOT DISTINCT FROM e.expected_limit) AS limit_ok,
+      (
+        COALESCE(
+          (SELECT array_agg(m ORDER BY m) FROM unnest(b.allowed_mime_types) AS m),
+          ARRAY[]::text[]
+        ) = e.expected_mimes
+      ) AS mimes_ok,
+      b.public AS actual_public,
+      b.file_size_limit AS actual_limit,
+      b.allowed_mime_types AS actual_mimes
+    FROM expected AS e
+    LEFT JOIN storage.buckets AS b
+      ON b.id = e.id
+  )
+  SELECT string_agg(
+    format(
+      'bucket=%s (exists=%s, public=%s [actual=%s], limit=%s [actual=%s], mimes=%s [actual=%s])',
+      id, exists_ok, public_ok, actual_public, limit_ok, actual_limit, mimes_ok, actual_mimes
+    ),
+    '; '
+  )
+  INTO v_drift
+  FROM checked
+  WHERE NOT (exists_ok AND public_ok AND limit_ok AND mimes_ok);
+
+  IF v_drift IS NOT NULL THEN
+    RAISE EXCEPTION
+      'Storage bucket configuration mismatch detected (ON CONFLICT DO NOTHING did not alter existing bucket): %. Update the bucket settings explicitly before proceeding.',
+      v_drift;
+  END IF;
+END;
+$$;
+
+-- Remove legacy public-list policy if present so anonymous users cannot enumerate files
+DROP POLICY IF EXISTS "portfolio_storage_public_select" ON storage.objects;
+
+-- Admin-only bucket listing/inspection (direct public URLs remain served via `public = true`)
+DROP POLICY IF EXISTS "portfolio_storage_admin_select" ON storage.objects;
+CREATE POLICY "portfolio_storage_admin_select"
+  ON storage.objects
+  FOR SELECT
+  TO authenticated
+  USING (
+    bucket_id IN ('portfolio-media', 'portfolio-cv')
+    AND (SELECT private.is_admin())
+  );
+
+-- Admin-only upload (INSERT), overwrite/upsert (UPDATE), and removal (DELETE)
+-- Note: Supabase Storage upsert requires SELECT + INSERT + UPDATE policies.
+DROP POLICY IF EXISTS "portfolio_storage_admin_insert" ON storage.objects;
+CREATE POLICY "portfolio_storage_admin_insert"
+  ON storage.objects
+  FOR INSERT
+  TO authenticated
+  WITH CHECK (
+    bucket_id IN ('portfolio-media', 'portfolio-cv')
+    AND (SELECT private.is_admin())
+  );
+
+DROP POLICY IF EXISTS "portfolio_storage_admin_update" ON storage.objects;
+CREATE POLICY "portfolio_storage_admin_update"
+  ON storage.objects
+  FOR UPDATE
+  TO authenticated
+  USING (
+    bucket_id IN ('portfolio-media', 'portfolio-cv')
+    AND (SELECT private.is_admin())
+  )
+  WITH CHECK (
+    bucket_id IN ('portfolio-media', 'portfolio-cv')
+    AND (SELECT private.is_admin())
+  );
+
+DROP POLICY IF EXISTS "portfolio_storage_admin_delete" ON storage.objects;
+CREATE POLICY "portfolio_storage_admin_delete"
+  ON storage.objects
+  FOR DELETE
+  TO authenticated
+  USING (
+    bucket_id IN ('portfolio-media', 'portfolio-cv')
+    AND (SELECT private.is_admin())
+  );
+
+[END OF supabase/migrations/003_storage_buckets.sql]
+
+================================================================================
+SECTION 4: supabase/seed.sql
+Path: supabase/seed.sql (482 lines)
+--------------------------------------------------------------------------------
+-- =============================================================================
+-- Idempotent Seed Script: Actual Portfolio Data from src/data/portfolio.js
+-- Safety:
+--   - Uses ON CONFLICT (...) DO NOTHING so re-running never creates duplicates
+--     and NEVER overwrites edits made later through the Admin Dashboard.
+--   - Preserves every existing record, local asset key, icon key, and link 1:1.
+-- =============================================================================
+
+BEGIN;
+
+-- -----------------------------------------------------------------------------
+-- 1. Profile (1 record)
+-- -----------------------------------------------------------------------------
+INSERT INTO public.profiles (
+  slug,
+  brand_logo,
+  display_name,
+  short_name,
+  hero_greeting,
+  hero_heading_prefix,
+  hero_heading_name,
+  professional_title,
+  degree,
+  university,
+  batch,
+  intro,
+  traits,
+  email,
+  hero_image_key,
+  hero_image_url,
+  cv_url,
+  closing_message,
+  is_published
+)
+VALUES (
+  'primary',
+  'ashi.dev',
+  'Savishka Ashinshana',
+  'Ashi',
+  'WELCOME TO MY DIGITAL WORLD',
+  'Hello, I''m',
+  'Ashinshana!',
+  'Aspiring IT Professional',
+  'BSc (Hons) in Computer Science',
+  'NSBM Green University',
+  '24.2',
+  'A curious, practical builder pursuing a BSc (Hons) in Computer Science — passionate about learning new technologies, designing approachable interfaces, and collaborating on real-world projects.',
+  '[
+    {"label": "Fast Learner", "tone": "lavender"},
+    {"label": "Team Collaborator", "tone": "sky"},
+    {"label": "Detail Oriented", "tone": "pink"}
+  ]'::jsonb,
+  'savishkaashinshana@gmail.com',
+  'hero-developer',
+  NULL,
+  NULL,
+  'Designed & built with curiosity.',
+  true
+)
+ON CONFLICT (slug) DO NOTHING;
+
+-- -----------------------------------------------------------------------------
+-- 2. Portfolio Settings (2 records)
+-- -----------------------------------------------------------------------------
+INSERT INTO public.portfolio_settings (setting_key, setting_value, is_public)
+VALUES
+  (
+    'hero_ctas',
+    '{
+      "primary": {"label": "Explore Projects", "href": "#projects"},
+      "secondary": {"label": "Let''s Connect", "href": "#contact"}
+    }'::jsonb,
+    true
+  ),
+  (
+    'cert_platforms',
+    '[
+      {"key": "uom", "label": "UoM", "title": "University of Moratuwa Open Learning"},
+      {"key": "uniathena", "label": "UniAthena", "title": "UniAthena"},
+      {"key": "oracle", "label": "Oracle", "title": "Oracle"}
+    ]'::jsonb,
+    true
+  )
+ON CONFLICT (setting_key) DO NOTHING;
+
+-- -----------------------------------------------------------------------------
+-- 3. Social Links (3 records)
+-- -----------------------------------------------------------------------------
+INSERT INTO public.social_links (
+  profile_id, slug, platform, label, handle, url, icon_key, tone, display_order, is_published
+)
+SELECT
+  p.id,
+  v.slug,
+  v.platform,
+  v.label,
+  v.handle,
+  v.url,
+  v.icon_key,
+  v.tone,
+  v.display_order,
+  true
+FROM public.profiles AS p
+CROSS JOIN (
+  VALUES
+    ('github',   'GitHub',   'GitHub',   '@Ashi0411',            'https://github.com/Ashi0411',                     'github',   'lavender', 1),
+    ('linkedin', 'LinkedIn', 'LinkedIn', 'Savishka Ashinshana',  'https://www.linkedin.com/in/savishka-ashinshana', 'linkedin', 'sky',      2),
+    ('email',    'Email',    'Email',    'savishkaashinshana@gmail.com', 'mailto:savishkaashinshana@gmail.com',    'mail',     'pink',     3)
+) AS v(slug, platform, label, handle, url, icon_key, tone, display_order)
+WHERE p.slug = 'primary'
+ON CONFLICT (slug) DO NOTHING;
+
+-- -----------------------------------------------------------------------------
+-- 4. Career Interests — "What I'm Exploring" (7 records)
+-- -----------------------------------------------------------------------------
+INSERT INTO public.career_interests (
+  slug, title, note, icon_key, tone, display_order, is_published
+)
+VALUES
+  ('devops-engineer',         'DevOps Engineer',                    'CI/CD automation, containers & streamlined delivery.',      'devops',        'sky',      1, true),
+  ('full-stack-developer',    'Full Stack Developer',               'End-to-end web & mobile applications from UI to API.',      'fullstack',     'lavender', 2, true),
+  ('qa-engineer',             'QA Engineer',                        'Structured testing, API checks & dependable quality.',      'qa',            'butter',   3, true),
+  ('cybersecurity-engineer',  'Cybersecurity Engineer',             'Security-by-design, risk awareness & zero-trust systems.',  'cybersecurity', 'pink',     4, true),
+  ('uiux-designer',           'UI/UX Designer',                     'Wireframing, responsive layouts & accessible design.',      'uiux',          'pink',     5, true),
+  ('ai-ml-engineer',          'AI / Machine Learning Engineer',     'Machine learning foundations & practical AI tools.',        'aiml',          'lavender', 6, true),
+  ('cloud-infra-engineer',    'Cloud & IT Infrastructure Engineer', 'Cloud hosting, resilient services & core infrastructure.',  'cloud',         'sky',      7, true)
+ON CONFLICT (slug) DO NOTHING;
+
+-- -----------------------------------------------------------------------------
+-- 5. Projects (7 records: 3 Individual + 4 Group)
+-- -----------------------------------------------------------------------------
+INSERT INTO public.projects (
+  slug,
+  project_type,
+  ownership_label,
+  platform_badge,
+  title,
+  category,
+  description,
+  role,
+  tone,
+  preview_type,
+  image_key,
+  image_url,
+  github_url,
+  secondary_github_url,
+  secondary_github_label,
+  live_url,
+  repo_private_note,
+  show_in_hero,
+  hero_order,
+  display_order,
+  is_published
+)
+VALUES
+  -- Individual Projects
+  (
+    'zerotrust-platform',
+    'individual',
+    'Personal | Collaborative',
+    NULL,
+    'ZeroTrust Security Platform',
+    'Cybersecurity',
+    'Enterprise Zero Trust security platform with collaborative feature branches.',
+    'Repository Creator & Architecture Documentation',
+    'lavender',
+    'zerotrust',
+    'zerotrust',
+    NULL,
+    'https://github.com/Ashi0411/ZeroTrust',
+    NULL,
+    NULL,
+    NULL,
+    false,
+    true,
+    1,
+    1,
+    true
+  ),
+  (
+    'personal-finance-tracker',
+    'individual',
+    'Personal Project',
+    'Mobile App',
+    'Personal Finance Tracker',
+    'Mobile App',
+    'Mobile app for budgeting, savings goals, bilingual UI, and PDF/CSV exports.',
+    'Solo Developer',
+    'pink',
+    'finance',
+    'finance',
+    NULL,
+    'https://github.com/Ashi0411/personal-finance-tracker_mobile',
+    NULL,
+    NULL,
+    NULL,
+    false,
+    true,
+    2,
+    2,
+    true
+  ),
+  (
+    'studymate',
+    'individual',
+    'Personal Project',
+    'Mobile App',
+    'StudyMate',
+    'Mobile App',
+    'Mobile app for university study planning, lecture tracking, and GPA management.',
+    'Solo Developer',
+    'sky',
+    'studymate',
+    'studymate',
+    NULL,
+    'https://github.com/Ashi0411/StudyMate-University-Learning-Companion',
+    NULL,
+    NULL,
+    NULL,
+    false,
+    true,
+    3,
+    3,
+    true
+  ),
+  -- Group Projects
+  (
+    'ai-recruitment-platform',
+    'group',
+    'Group Project',
+    NULL,
+    'AI Recruitment Platform',
+    'Full-Stack & AI',
+    'Recruitment platform with AI-assisted screening and role portals.',
+    'Recruiter Portal, API Service & Backend Setup',
+    'lavender',
+    'recruitment',
+    NULL,
+    NULL,
+    'https://github.com/Lakshan994/AI-Recruitment-Platform',
+    NULL,
+    NULL,
+    NULL,
+    false,
+    false,
+    0,
+    4,
+    true
+  ),
+  (
+    'smartnest',
+    'group',
+    'Group Project',
+    NULL,
+    'SmartNest',
+    'Mobile & AI',
+    'Trilingual preschool management and AI growth companion app.',
+    'Parent Module Firebase & Firestore Integration',
+    'sky',
+    'smartnest',
+    NULL,
+    NULL,
+    'https://github.com/Y-Udayanga/SmartNest',
+    NULL,
+    NULL,
+    NULL,
+    false,
+    false,
+    0,
+    5,
+    true
+  ),
+  (
+    'fixit-springboot',
+    'group',
+    'Group Project',
+    NULL,
+    'SpringBoot WebApp / FixIt',
+    'Web Marketplace',
+    'Home service marketplace connecting customers and providers.',
+    'Backend Services, DTOs, Exception Handling & Home Page',
+    'butter',
+    'fixit',
+    NULL,
+    NULL,
+    'https://github.com/mchithna/SpringBoot_WebApp',
+    NULL,
+    NULL,
+    NULL,
+    false,
+    false,
+    0,
+    6,
+    true
+  ),
+  (
+    'shakya-platform',
+    'group',
+    'Group Project',
+    NULL,
+    'Shakya Platform',
+    'Collaborative Web',
+    'Collaborative group platform repository.',
+    'Contribution details to be confirmed',
+    'pink',
+    'shakya',
+    NULL,
+    NULL,
+    'https://github.com/mchithna/shakya-platform',
+    NULL,
+    NULL,
+    NULL,
+    true,
+    false,
+    0,
+    7,
+    true
+  )
+ON CONFLICT (slug) DO NOTHING;
+
+-- -----------------------------------------------------------------------------
+-- 6. Project Technologies (18 records)
+-- -----------------------------------------------------------------------------
+INSERT INTO public.project_technologies (project_id, name, display_order)
+SELECT p.id, t.name, t.display_order
+FROM public.projects AS p
+JOIN (
+  VALUES
+    ('zerotrust-platform',       'Zero Trust',   1),
+    ('zerotrust-platform',       'Security',     2),
+    ('zerotrust-platform',       'Git',          3),
+    ('personal-finance-tracker', 'Flutter',      1),
+    ('personal-finance-tracker', 'Dart',         2),
+    ('personal-finance-tracker', 'Provider',     3),
+    ('studymate',                'TypeScript',   1),
+    ('studymate',                'React Native', 2),
+    ('studymate',                'Supabase',     3),
+    ('ai-recruitment-platform',  'ASP.NET Core', 1),
+    ('ai-recruitment-platform',  'Angular',      2),
+    ('ai-recruitment-platform',  'MySQL',        3),
+    ('smartnest',                'Flutter',      1),
+    ('smartnest',                'Firebase',     2),
+    ('smartnest',                'Gemini AI',    3),
+    ('fixit-springboot',         'Java',         1),
+    ('fixit-springboot',         'Spring Boot',  2),
+    ('fixit-springboot',         'JavaScript',   3)
+) AS t(project_slug, name, display_order)
+  ON t.project_slug = p.slug
+ON CONFLICT (project_id, name) DO NOTHING;
+
+-- -----------------------------------------------------------------------------
+-- 7. Skill Categories (6 records)
+-- -----------------------------------------------------------------------------
+INSERT INTO public.skill_categories (slug, title, icon_key, tone, display_order, is_published)
+VALUES
+  ('languages',     'Languages',           'Code2',       'lavender', 1, true),
+  ('frontend',      'Frontend & Mobile',   'Layout',      'sky',      2, true),
+  ('backend-db',    'Backend & Databases', 'Database',    'pink',     3, true),
+  ('cybersecurity', 'Cybersecurity',       'ShieldCheck', 'pink',     4, true),
+  ('devops-cloud',  'DevOps & Cloud',      'Cloud',       'sky',      5, true),
+  ('ai-ui-tools',   'AI, UI/UX & Tools',   'Wrench',      'butter',   6, true)
+ON CONFLICT (slug) DO NOTHING;
+
+-- -----------------------------------------------------------------------------
+-- 8. Skills (38 records)
+-- -----------------------------------------------------------------------------
+INSERT INTO public.skills (category_id, name, display_order, is_published)
+SELECT c.id, s.name, s.display_order, true
+FROM public.skill_categories AS c
+JOIN (
+  VALUES
+    -- Languages (8)
+    ('languages',     'JavaScript',          1),
+    ('languages',     'TypeScript',          2),
+    ('languages',     'Dart',                3),
+    ('languages',     'Java',                4),
+    ('languages',     'Python',              5),
+    ('languages',     'C#',                  6),
+    ('languages',     'C++',                 7),
+    ('languages',     'PHP',                 8),
+    -- Frontend & Mobile (7)
+    ('frontend',      'React',               1),
+    ('frontend',      'Angular',             2),
+    ('frontend',      'Flutter',             3),
+    ('frontend',      'React Native',        4),
+    ('frontend',      'Tailwind CSS',        5),
+    ('frontend',      'Vite',                6),
+    ('frontend',      'HTML & CSS',          7),
+    -- Backend & Databases (8)
+    ('backend-db',    'Spring Boot',         1),
+    ('backend-db',    'ASP.NET Core',        2),
+    ('backend-db',    'Flask',               3),
+    ('backend-db',    'REST APIs',           4),
+    ('backend-db',    'MySQL',               5),
+    ('backend-db',    'Firestore',           6),
+    ('backend-db',    'Firebase',            7),
+    ('backend-db',    'Supabase',            8),
+    -- Cybersecurity (4)
+    ('cybersecurity', 'Zero Trust Concepts', 1),
+    ('cybersecurity', 'Auth & RBAC',         2),
+    ('cybersecurity', 'JWT Security',        3),
+    ('cybersecurity', 'Data Isolation',      4),
+    -- DevOps & Cloud (5)
+    ('devops-cloud',  'Docker',              1),
+    ('devops-cloud',  'Kubernetes',          2),
+    ('devops-cloud',  'GitHub Actions',      3),
+    ('devops-cloud',  'CI/CD',               4),
+    ('devops-cloud',  'Render',              5),
+    -- AI, UI/UX & Tools (6)
+    ('ai-ui-tools',   'Gemini API',          1),
+    ('ai-ui-tools',   'Wireframing',         2),
+    ('ai-ui-tools',   'Responsive UI',       3),
+    ('ai-ui-tools',   'Accessibility',       4),
+    ('ai-ui-tools',   'Git & GitHub',        5),
+    ('ai-ui-tools',   'Postman',             6)
+) AS s(category_slug, name, display_order)
+  ON s.category_slug = c.slug
+ON CONFLICT (category_id, name) DO NOTHING;
+
+-- -----------------------------------------------------------------------------
+-- 9. Education (2 records)
+-- -----------------------------------------------------------------------------
+INSERT INTO public.education (
+  slug, monogram, degree, institution, status, logo_key, logo_url, tone, display_order, is_published
+)
+VALUES
+  ('nsbm', 'NSBM', 'BSc (Hons) in Computer Science', 'NSBM Green University', 'Undergraduate', 'nsbm', NULL, 'lavender', 1, true),
+  ('ims',  'IMS',  'Diploma in English',             'IMS Campus',            'Completed',     'ims',  NULL, 'sky',      2, true)
+ON CONFLICT (slug) DO NOTHING;
+
+-- -----------------------------------------------------------------------------
+-- 10. Certifications (6 records)
+-- -----------------------------------------------------------------------------
+INSERT INTO public.certifications (
+  slug, title, issuer, icon_type, tone, credential_url, certificate_image_url, display_order, is_published
+)
+VALUES
+  ('ml-algorithms',           'Machine Learning Algorithms',    'UniAthena / Cambridge',                'ml',        'lavender', NULL, NULL, 1, true),
+  ('artificial-intelligence', 'Artificial Intelligence',        'UniAthena',                            'ai',        'sky',      NULL, NULL, 2, true),
+  ('python-uom',              'Python',                         'University of Moratuwa Open Learning', 'python',    'butter',   NULL, NULL, 3, true),
+  ('data-viz-python',         'Data Visualization with Python', 'Certified Course',                     'dataviz',   'pink',     NULL, NULL, 4, true),
+  ('web-design',              'Web Design',                     'Certified Course',                     'webdesign', 'sky',      NULL, NULL, 5, true),
+  ('project-management',      'Project Management',             'Certified Course',                     'pm',        'butter',   NULL, NULL, 6, true)
+ON CONFLICT (slug) DO NOTHING;
+
+-- -----------------------------------------------------------------------------
+-- 11. Activities — "Beyond the Classroom" (2 records)
+-- -----------------------------------------------------------------------------
+INSERT INTO public.activities (
+  slug, title, role, note, logo_key, logo_url, logo_alt, tags, tone, display_order, is_published
+)
+VALUES
+  (
+    'naia-nsbm',
+    'NAIA – NSBM AI Association',
+    'Member',
+    'Active member collaborating with peers in AI community initiatives and team events.',
+    'naia',
+    NULL,
+    'NAIA — NSBM Artificial Intelligence Association logo',
+    ARRAY['AI Community', 'Teamwork'],
+    'lavender',
+    1,
+    true
+  ),
+  (
+    'nsbm-ieee',
+    'NSBM IEEE Student Branch',
+    'Volunteer',
+    'Volunteering in university IEEE activities with teamwork and community collaboration.',
+    'ieee',
+    NULL,
+    'NSBM IEEE Student Branch logo',
+    ARRAY['Volunteering', 'Collaboration'],
+    'sky',
+    2,
+    true
+  )
+ON CONFLICT (slug) DO NOTHING;
+
+COMMIT;
+
+[END OF supabase/seed.sql]
+
+================================================================================
+SECTION 5: supabase/verify_migration.sql
+Path: supabase/verify_migration.sql (369 lines)
+--------------------------------------------------------------------------------
+-- =============================================================================
+-- Read-Only Migration, Data Integrity & Security Verification Queries
+-- Run after applying migrations 001 -> 003 and seed.sql.
+-- =============================================================================
+
+-- -----------------------------------------------------------------------------
+-- 1. Verify exact seeded row counts against src/data/portfolio.js
+-- -----------------------------------------------------------------------------
+SELECT table_name, actual_count, expected_count,
+       (actual_count = expected_count) AS matches_expected
+FROM (
+  SELECT 'profiles'             AS table_name, (SELECT count(*) FROM public.profiles)             AS actual_count,  1 AS expected_count
+  UNION ALL SELECT 'portfolio_settings',       (SELECT count(*) FROM public.portfolio_settings),                   2
+  UNION ALL SELECT 'social_links',             (SELECT count(*) FROM public.social_links),                         3
+  UNION ALL SELECT 'career_interests',         (SELECT count(*) FROM public.career_interests),                     7
+  UNION ALL SELECT 'projects',                 (SELECT count(*) FROM public.projects),                             7
+  UNION ALL SELECT 'project_technologies',     (SELECT count(*) FROM public.project_technologies),                18
+  UNION ALL SELECT 'skill_categories',         (SELECT count(*) FROM public.skill_categories),                     6
+  UNION ALL SELECT 'skills',                   (SELECT count(*) FROM public.skills),                              38
+  UNION ALL SELECT 'education',                (SELECT count(*) FROM public.education),                            2
+  UNION ALL SELECT 'certifications',           (SELECT count(*) FROM public.certifications),                       6
+  UNION ALL SELECT 'activities',               (SELECT count(*) FROM public.activities),                           2
+) AS counts
+ORDER BY table_name;
+
+-- -----------------------------------------------------------------------------
+-- 2. Verify every seeded record by unique slug / key / composite key
+--    Expected: 0 rows returned (every expected record exists).
+-- -----------------------------------------------------------------------------
+WITH expected_records(table_name, record_key) AS (
+  VALUES
+    -- profiles (1)
+    ('profiles', 'primary'),
+    -- portfolio_settings (2)
+    ('portfolio_settings', 'hero_ctas'),
+    ('portfolio_settings', 'cert_platforms'),
+    -- social_links (3)
+    ('social_links', 'github'),
+    ('social_links', 'linkedin'),
+    ('social_links', 'email'),
+    -- career_interests (7)
+    ('career_interests', 'devops-engineer'),
+    ('career_interests', 'full-stack-developer'),
+    ('career_interests', 'qa-engineer'),
+    ('career_interests', 'cybersecurity-engineer'),
+    ('career_interests', 'uiux-designer'),
+    ('career_interests', 'ai-ml-engineer'),
+    ('career_interests', 'cloud-infra-engineer'),
+    -- projects (7)
+    ('projects', 'zerotrust-platform'),
+    ('projects', 'personal-finance-tracker'),
+    ('projects', 'studymate'),
+    ('projects', 'ai-recruitment-platform'),
+    ('projects', 'smartnest'),
+    ('projects', 'fixit-springboot'),
+    ('projects', 'shakya-platform'),
+    -- project_technologies (18: project_slug::name)
+    ('project_technologies', 'zerotrust-platform::Zero Trust'),
+    ('project_technologies', 'zerotrust-platform::Security'),
+    ('project_technologies', 'zerotrust-platform::Git'),
+    ('project_technologies', 'personal-finance-tracker::Flutter'),
+    ('project_technologies', 'personal-finance-tracker::Dart'),
+    ('project_technologies', 'personal-finance-tracker::Provider'),
+    ('project_technologies', 'studymate::TypeScript'),
+    ('project_technologies', 'studymate::React Native'),
+    ('project_technologies', 'studymate::Supabase'),
+    ('project_technologies', 'ai-recruitment-platform::ASP.NET Core'),
+    ('project_technologies', 'ai-recruitment-platform::Angular'),
+    ('project_technologies', 'ai-recruitment-platform::MySQL'),
+    ('project_technologies', 'smartnest::Flutter'),
+    ('project_technologies', 'smartnest::Firebase'),
+    ('project_technologies', 'smartnest::Gemini AI'),
+    ('project_technologies', 'fixit-springboot::Java'),
+    ('project_technologies', 'fixit-springboot::Spring Boot'),
+    ('project_technologies', 'fixit-springboot::JavaScript'),
+    -- skill_categories (6)
+    ('skill_categories', 'languages'),
+    ('skill_categories', 'frontend'),
+    ('skill_categories', 'backend-db'),
+    ('skill_categories', 'cybersecurity'),
+    ('skill_categories', 'devops-cloud'),
+    ('skill_categories', 'ai-ui-tools'),
+    -- skills (38: category_slug::name)
+    ('skills', 'languages::JavaScript'),
+    ('skills', 'languages::TypeScript'),
+    ('skills', 'languages::Dart'),
+    ('skills', 'languages::Java'),
+    ('skills', 'languages::Python'),
+    ('skills', 'languages::C#'),
+    ('skills', 'languages::C++'),
+    ('skills', 'languages::PHP'),
+    ('skills', 'frontend::React'),
+    ('skills', 'frontend::Angular'),
+    ('skills', 'frontend::Flutter'),
+    ('skills', 'frontend::React Native'),
+    ('skills', 'frontend::Tailwind CSS'),
+    ('skills', 'frontend::Vite'),
+    ('skills', 'frontend::HTML & CSS'),
+    ('skills', 'backend-db::Spring Boot'),
+    ('skills', 'backend-db::ASP.NET Core'),
+    ('skills', 'backend-db::Flask'),
+    ('skills', 'backend-db::REST APIs'),
+    ('skills', 'backend-db::MySQL'),
+    ('skills', 'backend-db::Firestore'),
+    ('skills', 'backend-db::Firebase'),
+    ('skills', 'backend-db::Supabase'),
+    ('skills', 'cybersecurity::Zero Trust Concepts'),
+    ('skills', 'cybersecurity::Auth & RBAC'),
+    ('skills', 'cybersecurity::JWT Security'),
+    ('skills', 'cybersecurity::Data Isolation'),
+    ('skills', 'devops-cloud::Docker'),
+    ('skills', 'devops-cloud::Kubernetes'),
+    ('skills', 'devops-cloud::GitHub Actions'),
+    ('skills', 'devops-cloud::CI/CD'),
+    ('skills', 'devops-cloud::Render'),
+    ('skills', 'ai-ui-tools::Gemini API'),
+    ('skills', 'ai-ui-tools::Wireframing'),
+    ('skills', 'ai-ui-tools::Responsive UI'),
+    ('skills', 'ai-ui-tools::Accessibility'),
+    ('skills', 'ai-ui-tools::Git & GitHub'),
+    ('skills', 'ai-ui-tools::Postman'),
+    -- education (2)
+    ('education', 'nsbm'),
+    ('education', 'ims'),
+    -- certifications (6)
+    ('certifications', 'ml-algorithms'),
+    ('certifications', 'artificial-intelligence'),
+    ('certifications', 'python-uom'),
+    ('certifications', 'data-viz-python'),
+    ('certifications', 'web-design'),
+    ('certifications', 'project-management'),
+    -- activities (2)
+    ('activities', 'naia-nsbm'),
+    ('activities', 'nsbm-ieee')
+),
+actual_records(table_name, record_key) AS (
+  SELECT 'profiles', slug FROM public.profiles
+  UNION ALL SELECT 'portfolio_settings', setting_key FROM public.portfolio_settings
+  UNION ALL SELECT 'social_links', slug FROM public.social_links
+  UNION ALL SELECT 'career_interests', slug FROM public.career_interests
+  UNION ALL SELECT 'projects', slug FROM public.projects
+  UNION ALL SELECT 'project_technologies', p.slug || '::' || pt.name
+    FROM public.project_technologies AS pt
+    JOIN public.projects AS p ON p.id = pt.project_id
+  UNION ALL SELECT 'skill_categories', slug FROM public.skill_categories
+  UNION ALL SELECT 'skills', c.slug || '::' || s.name
+    FROM public.skills AS s
+    JOIN public.skill_categories AS c ON c.id = s.category_id
+  UNION ALL SELECT 'education', slug FROM public.education
+  UNION ALL SELECT 'certifications', slug FROM public.certifications
+  UNION ALL SELECT 'activities', slug FROM public.activities
+)
+SELECT e.table_name, e.record_key AS missing_record_key
+FROM expected_records AS e
+LEFT JOIN actual_records AS a
+  ON a.table_name = e.table_name
+ AND a.record_key = e.record_key
+WHERE a.record_key IS NULL
+ORDER BY e.table_name, e.record_key;
+
+-- -----------------------------------------------------------------------------
+-- 3. Verify Row Level Security (RLS) is enabled on all 13 public tables
+-- -----------------------------------------------------------------------------
+SELECT schemaname, tablename, rowsecurity AS rls_enabled
+FROM pg_tables
+WHERE schemaname = 'public'
+  AND tablename IN (
+    'admin_users', 'profiles', 'portfolio_settings', 'social_links',
+    'career_interests', 'projects', 'project_technologies',
+    'skill_categories', 'skills', 'education', 'certifications',
+    'activities', 'contact_messages'
+  )
+ORDER BY tablename;
+
+-- -----------------------------------------------------------------------------
+-- 4. Verify every foreign key in `public` has a USABLE LEADING-COLUMN index
+--    Checks: index is valid, ready, non-partial (`indpred IS NULL`), and its
+--    leading `N` key columns cover all `N` foreign-key columns (immune to
+--    int2vector 0-based indexing via `unnest(...) WITH ORDINALITY`).
+--    Expected: 0 rows.
+-- -----------------------------------------------------------------------------
+SELECT
+  c.conrelid::regclass AS table_name,
+  c.conname            AS fk_constraint_name,
+  (
+    SELECT array_agg(a.attname ORDER BY u.ord)
+    FROM unnest(c.conkey) WITH ORDINALITY AS u(attnum, ord)
+    JOIN pg_attribute AS a
+      ON a.attrelid = c.conrelid
+     AND a.attnum = u.attnum
+  ) AS fk_columns
+FROM pg_constraint AS c
+WHERE c.contype = 'f'
+  AND c.connamespace = 'public'::regnamespace
+  AND NOT EXISTS (
+    SELECT 1
+    FROM pg_index AS i
+    WHERE i.indrelid = c.conrelid
+      AND i.indisvalid = true
+      AND i.indisready = true
+      AND i.indpred IS NULL
+      AND i.indnkeyatts >= array_length(c.conkey, 1)
+      AND NOT EXISTS (
+        SELECT 1
+        FROM unnest(c.conkey) AS fk_att(attnum)
+        WHERE fk_att.attnum NOT IN (
+          SELECT idx_col.attnum
+          FROM unnest(i.indkey) WITH ORDINALITY AS idx_col(attnum, ord)
+          WHERE idx_col.ord <= array_length(c.conkey, 1)
+        )
+      )
+  )
+ORDER BY table_name, fk_constraint_name;
+
+-- -----------------------------------------------------------------------------
+-- 5. Verify `admin_users` cannot be written by `anon` or `authenticated`
+--    (No client-side INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER;
+--    no `anon` SELECT; only self-SELECT policy without circular `is_admin()`).
+--    Expected for 5a: 0 rows.
+-- -----------------------------------------------------------------------------
+-- 5a. Effective privilege violation check
+SELECT r.role_name, p.priv
+FROM (VALUES ('anon'), ('authenticated')) AS r(role_name)
+CROSS JOIN (
+  VALUES ('SELECT'), ('INSERT'), ('UPDATE'), ('DELETE'), ('TRUNCATE'), ('REFERENCES'), ('TRIGGER')
+) AS p(priv)
+WHERE has_table_privilege(r.role_name, 'public.admin_users', p.priv)
+  AND NOT (r.role_name = 'authenticated' AND p.priv = 'SELECT')
+ORDER BY r.role_name, p.priv;
+
+-- 5b. Policy audit on `admin_users`
+-- Expected: 1 row (`admin_users_select_own`, cmd = 'SELECT', roles = {authenticated}, no `is_admin`)
+SELECT policyname, roles, cmd, qual, with_check
+FROM pg_policies
+WHERE schemaname = 'public'
+  AND tablename = 'admin_users'
+ORDER BY policyname;
+
+-- -----------------------------------------------------------------------------
+-- 6. Verify `contact_messages` has ZERO `anon` privileges/policies and ZERO
+--    client-side `INSERT` privileges/policies for `authenticated`.
+--    Expected for 6a: 0 rows.
+-- -----------------------------------------------------------------------------
+-- 6a. Effective privilege violation check
+SELECT r.role_name, p.priv
+FROM (VALUES ('anon'), ('authenticated')) AS r(role_name)
+CROSS JOIN (
+  VALUES ('SELECT'), ('INSERT'), ('UPDATE'), ('DELETE'), ('TRUNCATE'), ('REFERENCES'), ('TRIGGER')
+) AS p(priv)
+WHERE has_table_privilege(r.role_name, 'public.contact_messages', p.priv)
+  AND NOT (r.role_name = 'authenticated' AND p.priv IN ('SELECT', 'UPDATE', 'DELETE'))
+ORDER BY r.role_name, p.priv;
+
+-- 6b. Policy audit on `contact_messages`
+-- Expected: 3 rows (`SELECT`, `UPDATE`, `DELETE` for `{authenticated}` only, all calling `private.is_admin()`)
+SELECT policyname, roles, cmd, qual, with_check
+FROM pg_policies
+WHERE schemaname = 'public'
+  AND tablename = 'contact_messages'
+ORDER BY cmd, policyname;
+
+-- -----------------------------------------------------------------------------
+-- 7. Verify `anon` has zero write privileges on any `public` table and zero
+--    access to the `private` schema / helper functions.
+--    Expected: 0 rows.
+-- -----------------------------------------------------------------------------
+SELECT 'table_privilege' AS check_type, t.tablename AS target, p.priv AS violation
+FROM pg_tables AS t
+CROSS JOIN (
+  VALUES ('INSERT'), ('UPDATE'), ('DELETE'), ('TRUNCATE'), ('REFERENCES'), ('TRIGGER')
+) AS p(priv)
+WHERE t.schemaname = 'public'
+  AND has_table_privilege('anon', format('public.%I', t.tablename), p.priv)
+UNION ALL
+SELECT 'schema_privilege', 'private', 'USAGE'
+WHERE has_schema_privilege('anon', 'private', 'USAGE')
+UNION ALL
+SELECT 'function_privilege', 'private.is_admin()', 'EXECUTE'
+WHERE has_function_privilege('anon', 'private.is_admin()', 'EXECUTE')
+UNION ALL
+SELECT 'function_privilege', 'private.set_updated_at()', 'EXECUTE'
+WHERE has_function_privilege('anon', 'private.set_updated_at()', 'EXECUTE');
+
+-- -----------------------------------------------------------------------------
+-- 8. Verify policy coverage across all 13 public tables, including `UPDATE`
+--    USING + WITH CHECK and child-table parent publication enforcement.
+-- -----------------------------------------------------------------------------
+-- 8a. Policy counts per table
+SELECT tablename, count(*) AS policy_count
+FROM pg_policies
+WHERE schemaname = 'public'
+GROUP BY tablename
+ORDER BY tablename;
+
+-- 8b. Flag any UPDATE policy missing USING (`qual`) or WITH CHECK (`with_check`)
+-- Expected: 0 rows
+SELECT schemaname, tablename, policyname
+FROM pg_policies
+WHERE schemaname IN ('public', 'storage')
+  AND cmd = 'UPDATE'
+  AND (qual IS NULL OR with_check IS NULL);
+
+-- -----------------------------------------------------------------------------
+-- 9. Verify Storage bucket configurations against exact expected contract
+--    Detects missing buckets, wrong `public` flag, wrong `file_size_limit`,
+--    or wrong/unrestricted `allowed_mime_types`.
+--    Expected: 2 rows, both with `config_ok = true`.
+-- -----------------------------------------------------------------------------
+WITH expected_buckets(id, expected_public, expected_limit, expected_mimes) AS (
+  VALUES
+    (
+      'portfolio-media',
+      true,
+      5242880::bigint,
+      ARRAY['image/jpeg', 'image/png', 'image/svg+xml', 'image/webp']::text[]
+    ),
+    (
+      'portfolio-cv',
+      true,
+      5242880::bigint,
+      ARRAY['application/pdf']::text[]
+    )
+)
+SELECT
+  e.id,
+  (b.id IS NOT NULL) AS bucket_exists,
+  (b.public IS NOT DISTINCT FROM e.expected_public) AS public_matches,
+  (b.file_size_limit IS NOT DISTINCT FROM e.expected_limit) AS size_limit_matches,
+  (
+    COALESCE(
+      (SELECT array_agg(m ORDER BY m) FROM unnest(b.allowed_mime_types) AS m),
+      ARRAY[]::text[]
+    ) = e.expected_mimes
+  ) AS mime_types_match,
+  (
+    b.id IS NOT NULL
+    AND b.public IS NOT DISTINCT FROM e.expected_public
+    AND b.file_size_limit IS NOT DISTINCT FROM e.expected_limit
+    AND COALESCE(
+          (SELECT array_agg(m ORDER BY m) FROM unnest(b.allowed_mime_types) AS m),
+          ARRAY[]::text[]
+        ) = e.expected_mimes
+  ) AS config_ok,
+  b.public AS actual_public,
+  b.file_size_limit AS actual_size_limit,
+  b.allowed_mime_types AS actual_mime_types
+FROM expected_buckets AS e
+LEFT JOIN storage.buckets AS b
+  ON b.id = e.id
+ORDER BY e.id;
+
+-- -----------------------------------------------------------------------------
+-- 10. Verify `storage.objects` policies for `portfolio-media` & `portfolio-cv`
+--     Expected: 4 rows (`SELECT`, `INSERT`, `UPDATE`, `DELETE`), all `{authenticated}`
+--     and referencing `private.is_admin()`, with zero `anon` bucket-listing policies.
+-- -----------------------------------------------------------------------------
+SELECT policyname, roles, cmd, qual, with_check
+FROM pg_policies
+WHERE schemaname = 'storage'
+  AND tablename = 'objects'
+  AND (
+    policyname LIKE 'portfolio_storage_%'
+    OR coalesce(qual, '') LIKE '%portfolio-media%'
+    OR coalesce(qual, '') LIKE '%portfolio-cv%'
+    OR coalesce(with_check, '') LIKE '%portfolio-media%'
+    OR coalesce(with_check, '') LIKE '%portfolio-cv%'
+  )
+ORDER BY cmd, policyname;
+
+[END OF supabase/verify_migration.sql]
+
+================================================================================
+SECTION 6: supabase/README.md
+Path: supabase/README.md (59 lines)
+--------------------------------------------------------------------------------
+# Supabase Database Migrations & Security Guide
+
+> **Status:** Prepared and security-reviewed in Phase 3. Do **not** apply until you review the SQL files and approve execution.
+
+## 1. Execution Order (When Approved)
+
+Run the files in this exact order via the **Supabase Dashboard → SQL Editor** (or `supabase db push` once linked via Supabase CLI):
+
+1. `supabase/migrations/001_initial_schema.sql` — Creates the `private` schema, `updated_at` trigger function, all 13 normalized tables, email/URL/domain constraints, and foreign-key/query indexes.
+2. `supabase/migrations/002_rls_policies.sql` — Creates `private.is_admin()`, applies least-privilege `REVOKE`/`GRANT` rules, enables RLS on all 13 tables, and creates strict public-read (including parent-publication checks on child tables `social_links`, `project_technologies`, and `skills`), admin-write, and private-inbox policies.
+3. `supabase/migrations/003_storage_buckets.sql` — Creates `portfolio-media` (images ≤ 5 MB) and `portfolio-cv` (PDF ≤ 5 MB) buckets, verifies existing bucket settings fail fast on drift (does not silently trust `ON CONFLICT DO NOTHING`), and creates admin-only `SELECT`/`INSERT`/`UPDATE`/`DELETE` policies on `storage.objects`.
+4. `supabase/seed.sql` — Inserts 100% of the verified data from `src/data/portfolio.js` using `ON CONFLICT DO NOTHING` (safe to rerun without duplicates or overwriting edits).
+5. `supabase/verify_migration.sql` — Runs 10 read-only verification checks covering row counts, exact seeded slugs/keys, RLS status, usable leading-column FK indexes, `admin_users` anti-escalation, `contact_messages` isolation, `anon` privilege boundaries, Storage bucket configuration drift, and Storage policies.
+
+## 2. Storage Bucket Visibility & Security Implications
+
+- **`portfolio-cv` (`public = true`, `application/pdf`, ≤ 5 MB):**
+  - Kept `public = true` **only because unauthenticated portfolio visitors are explicitly intended to download the published CV** directly via `profiles.cv_url`.
+  - **Security implication:** Anyone with the direct object URL (`/storage/v1/object/public/portfolio-cv/<filename>`) can download it without signing in, bypassing `storage.objects` `SELECT` RLS. **Never upload private documents, ID copies, phone numbers/addresses you do not want public, or unpublished drafts to `portfolio-cv`.**
+  - **Anti-enumeration hardening:** `storage.objects` `SELECT` is restricted to verified admins only, so anonymous and non-admin users cannot call `storage.from('portfolio-cv').list()` to discover old or unlinked PDF filenames.
+  - **Alternative (Private CV option):** If you ever want expiring links, visitor gating, or download auditing, set `portfolio-cv` to `public = false` and serve short-lived signed URLs via a server-side Edge Function.
+- **`portfolio-media` (`public = true`, `png`/`jpeg`/`webp`/`svg+xml`, ≤ 5 MB):**
+  - Public direct URLs are intended for published project thumbnails, logos, and profile images; bucket listing via `storage.objects` `SELECT` is restricted to verified admins only.
+  - **SVG note:** `image/svg+xml` is enabled for vector logos. Uploads are restricted to verified admins and served from the separate `*.supabase.co` storage origin, but only trusted/sanitized SVGs should be uploaded (remove `image/svg+xml` from `allowed_mime_types` if you never plan to upload SVGs via the Admin Dashboard).
+
+## 3. Registering Your First Admin User (Phase 5)
+
+Regular authenticated users are **never** treated as administrators and hold zero `INSERT`/`UPDATE`/`DELETE` privileges or policies on `public.admin_users`. After creating your admin account in **Supabase Dashboard → Authentication → Users**, register your `user_id` explicitly via SQL Editor (`postgres` role):
+
+```sql
+INSERT INTO public.admin_users (user_id, email, role, is_active)
+VALUES (
+  '<YOUR_AUTH_USER_UUID>',
+  'savishkaashinshana@gmail.com',
+  'super_admin',
+  true
+)
+ON CONFLICT (user_id) DO NOTHING;
+```
+
+Once your admin account is active, **disable public signups** in **Supabase Dashboard → Authentication → Providers → Email** (or **Sign In / Providers → Allow new users to sign up**) so unauthorized users cannot create accounts on the project.
+
+## 4. Safe Rollback Guidance
+
+All migrations are **additive** and never drop existing data. If you ever need to roll back cleanly on a staging/fresh project before production traffic:
+
+1. **Take a backup first** (Supabase Dashboard → Database → Backups or `pg_dump`).
+2. **Rollback Storage policies only (preserves uploaded files):**
+   ```sql
+   DROP POLICY IF EXISTS "portfolio_storage_admin_select" ON storage.objects;
+   DROP POLICY IF EXISTS "portfolio_storage_admin_insert" ON storage.objects;
+   DROP POLICY IF EXISTS "portfolio_storage_admin_update" ON storage.objects;
+   DROP POLICY IF EXISTS "portfolio_storage_admin_delete" ON storage.objects;
+   ```
+3. **Rollback RLS policies only (keeps tables & data intact):**
+   Run `DROP POLICY IF EXISTS ...` for any specific table policy before re-applying `002_rls_policies.sql`.
+4. **Full clean teardown (destructive — ONLY on an empty/disposable environment):**
+   Drop child tables before parents (`project_technologies`, `skills`, `social_links`, `contact_messages`, `activities`, `certifications`, `education`, `skill_categories`, `projects`, `career_interests`, `portfolio_settings`, `profiles`, `admin_users`), then drop `private.is_admin()` and `private.set_updated_at()`. Because the public portfolio falls back cleanly to `src/data/portfolio.js`, the live site remains 100% operational even if database tables are rolled back.
+
+[END OF supabase/README.md]

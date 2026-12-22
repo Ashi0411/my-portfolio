@@ -1,5 +1,8 @@
 import { motion } from 'motion/react'
-import heroDeveloperImg from '../../assets/hero-developer.png'
+import {
+  applyLocalAssetFallback,
+  resolveAsset,
+} from '../../utils/assetResolver.js'
 
 function SparkleStar({ className = '' }) {
   return (
@@ -18,7 +21,12 @@ function SparkleStar({ className = '' }) {
  * Centerpiece Hero illustration displaying Ashi's cartoon girl developer portrait
  * over a dreamy pastel cloud & scrapbook dot backdrop with floating sparkles.
  */
-function HeroVisual() {
+function HeroVisual({ imageKey = 'hero-developer', imageUrl = null } = {}) {
+  const resolvedSrc = resolveAsset({
+    url: imageUrl,
+    key: imageKey,
+    fallbackKey: 'hero-developer',
+  })
   return (
     <div className="relative mx-auto flex w-full max-w-[20rem] sm:max-w-[22.5rem] lg:max-w-[24rem] items-center justify-center py-2">
       {/* Soft Pastel Studio Backdrop Behind Character */}
@@ -66,11 +74,14 @@ function HeroVisual() {
         className="relative z-10 flex justify-center"
       >
         <img
-          src={heroDeveloperImg}
+          src={resolvedSrc}
           alt="Illustrated portrait of Ashi, a Computer Science undergraduate wearing glasses and a lavender hoodie while holding a laptop surrounded by tech icons and sparkles"
           width={1247}
           height={1261}
           fetchPriority="high"
+          onError={(event) =>
+            applyLocalAssetFallback(event, imageKey, 'hero-developer')
+          }
           className="w-full max-w-[16.5rem] sm:max-w-[19rem] lg:max-w-[20.5rem] xl:max-w-[22.5rem] h-auto select-none object-contain drop-shadow-[0_18px_28px_rgba(56,43,82,0.18)]"
         />
       </motion.div>

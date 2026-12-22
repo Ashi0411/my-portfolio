@@ -1,22 +1,36 @@
 import { motion } from 'motion/react'
 import { BadgeCheck } from 'lucide-react'
-import imsLogo from '../assets/logo-ims.png'
-import nsbmLogo from '../assets/logo-nsbm.png'
-import oracleLogo from '../assets/logo-oracle.svg'
-import uniathenaLogo from '../assets/logo-uniathena.svg'
-import uomLogo from '../assets/logo-uom.png'
-import { CERTIFICATIONS, EDUCATION_ITEMS } from '../data/portfolio.js'
+import { usePortfolioData } from '../hooks/usePortfolioData.js'
 import { Badge, Reveal, SectionHeading } from '../components/ui/index.js'
+import {
+  applyLocalAssetFallback,
+  resolveAsset,
+} from '../utils/assetResolver.js'
 import { cn } from '../utils/cn.js'
 
-const EDU_LOGOS = {
-  nsbm: {
-    src: nsbmLogo,
-    alt: 'NSBM Green University official logo',
+const EDU_LOGO_ALTS = {
+  nsbm: 'NSBM Green University official logo',
+  ims: 'IMS Campus official logo',
+}
+
+const PLATFORM_STYLE_META = {
+  uom: {
+    alt: 'University of Moratuwa official crest',
+    imgClass: 'h-7 w-auto object-contain',
+    showLabel: true,
+    pillClass: 'gap-1.5 px-2.5',
   },
-  ims: {
-    src: imsLogo,
-    alt: 'IMS Campus official logo',
+  uniathena: {
+    alt: 'UniAthena official logo',
+    imgClass: 'h-6 w-auto object-contain',
+    showLabel: false,
+    pillClass: 'px-2.5',
+  },
+  oracle: {
+    alt: 'Oracle official logo',
+    imgClass: 'h-3 w-auto object-contain',
+    showLabel: false,
+    pillClass: 'px-3',
   },
 }
 
@@ -133,160 +147,203 @@ const CERT_CARD_THEMES = {
 }
 
 function EducationSection() {
+  const { certPlatforms, certifications, education } = usePortfolioData()
+
+  const hasEducation = Array.isArray(education) && education.length > 0
+  const hasCertifications =
+    Array.isArray(certifications) && certifications.length > 0
+
+  if (!hasEducation && !hasCertifications) return null
+
+  const hasPlatforms = Array.isArray(certPlatforms) && certPlatforms.length > 0
+
   return (
     <section
       id="education"
-      aria-labelledby="education-heading"
+      aria-labelledby={hasEducation ? 'education-heading' : 'certifications-heading'}
       className="scroll-mt-24 py-[var(--space-section-y)]"
     >
       <div className="universe-container">
         <div className="grid grid-cols-1 gap-[var(--space-bento-gap)] lg:grid-cols-12">
           {/* Left Column — Education */}
-          <Reveal className="lg:col-span-5">
-            <div className="surface-bento relative h-full overflow-hidden bg-gradient-to-br from-sky-blue-soft/60 via-cream/95 to-lavender-soft/55 p-5 space-y-4">
-              <div
-                aria-hidden="true"
-                className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#38BDF8] via-[#BCA5F5] to-[#F472B6]"
-              />
-
-              <SectionHeading
-                id="education-heading"
-                eyebrow="EDUCATION"
-                eyebrowTone="sky"
-                title="Academic"
-                highlight="Background"
-                highlightTone="lavender"
-              />
-
-              <div className="space-y-3">
-                {EDUCATION_ITEMS.map((edu) => {
-                  const logo = EDU_LOGOS[edu.id]
-                  return (
-                    <article
-                      key={edu.id}
-                      className="group flex items-center justify-between gap-3 rounded-2xl border border-deep-purple/12 bg-cream/92 p-3.5 shadow-bento transition-all hover:-translate-y-0.5 hover:shadow-bento-hover"
-                    >
-                      <div className="flex min-w-0 items-center gap-3.5">
-                        {logo ? (
-                          <div className="inline-flex h-12 w-20 sm:h-13 sm:w-22 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-deep-purple/14 bg-white p-1.5 shadow-sticker-sm transition-transform duration-200 group-hover:-rotate-2">
-                            <img
-                              src={logo.src}
-                              alt={logo.alt}
-                              className="h-full w-full object-contain"
-                            />
-                          </div>
-                        ) : null}
-                        <div className="min-w-0">
-                          <h3 className="font-display text-sm font-bold leading-snug text-deep-purple">
-                            {edu.degree}
-                          </h3>
-                          <p className="text-xs text-ink-muted">
-                            {edu.institution}
-                          </p>
-                        </div>
-                      </div>
-
-                      <Badge tone={edu.tone} size="sm" mono>
-                        {edu.status}
-                      </Badge>
-                    </article>
-                  )
-                })}
-              </div>
-            </div>
-          </Reveal>
-
-          {/* Right Column — Certifications with Official Platform Logos + Unique Course Icons */}
-          <Reveal delay={0.05} className="lg:col-span-7">
-            <div
-              id="certifications"
-              className="surface-bento relative h-full overflow-hidden p-5 space-y-4 scroll-mt-24"
+          {hasEducation ? (
+            <Reveal
+              className={hasCertifications ? 'lg:col-span-5' : 'lg:col-span-12'}
             >
-              <div
-                aria-hidden="true"
-                className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#F472B6] via-[#FFE89A] to-[#8B5CF6]"
-              />
-
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                <SectionHeading
-                  eyebrow="CERTIFICATIONS"
-                  eyebrowTone="pink"
-                  title="Courses &"
-                  highlight="Credentials"
-                  highlightTone="butter"
+              <div className="surface-bento relative h-full overflow-hidden bg-gradient-to-br from-sky-blue-soft/60 via-cream/95 to-lavender-soft/55 p-5 space-y-4">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#38BDF8] via-[#BCA5F5] to-[#F472B6]"
                 />
 
-                {/* Official Platform Logos Bar */}
-                <div className="flex flex-wrap items-center gap-2">
-                  <div
-                    title="University of Moratuwa Open Learning"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-deep-purple/14 bg-white px-2.5 shadow-bento"
-                  >
-                    <img
-                      src={uomLogo}
-                      alt="University of Moratuwa official crest"
-                      className="h-7 w-auto object-contain"
-                    />
-                    <span className="font-mono text-[0.68rem] font-semibold text-[#382B52]">
-                      UoM
-                    </span>
-                  </div>
+                <SectionHeading
+                  id="education-heading"
+                  eyebrow="EDUCATION"
+                  eyebrowTone="sky"
+                  title="Academic"
+                  highlight="Background"
+                  highlightTone="lavender"
+                />
 
-                  <div
-                    title="UniAthena"
-                    className="inline-flex h-9 items-center rounded-xl border border-deep-purple/14 bg-white px-2.5 shadow-bento"
-                  >
-                    <img
-                      src={uniathenaLogo}
-                      alt="UniAthena official logo"
-                      className="h-6 w-auto object-contain"
-                    />
-                  </div>
+                <div className="space-y-3">
+                  {education.map((edu) => {
+                    const logoSrc = resolveAsset({
+                      url: edu.logoUrl,
+                      key: edu.logoKey || edu.id,
+                    })
+                    const logoAlt =
+                      EDU_LOGO_ALTS[edu.id] ?? `${edu.institution} logo`
+                    return (
+                      <article
+                        key={edu.id}
+                        className="group flex items-center justify-between gap-3 rounded-2xl border border-deep-purple/12 bg-cream/92 p-3.5 shadow-bento transition-all hover:-translate-y-0.5 hover:shadow-bento-hover"
+                      >
+                        <div className="flex min-w-0 items-center gap-3.5">
+                          {logoSrc ? (
+                            <div className="inline-flex h-12 w-20 sm:h-13 sm:w-22 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-deep-purple/14 bg-white p-1.5 shadow-sticker-sm transition-transform duration-200 group-hover:-rotate-2">
+                              <img
+                                src={logoSrc}
+                                alt={logoAlt}
+                                onError={(event) =>
+                                  applyLocalAssetFallback(
+                                    event,
+                                    edu.logoKey,
+                                    edu.id,
+                                  )
+                                }
+                                className="h-full w-full object-contain"
+                              />
+                            </div>
+                          ) : null}
+                          <div className="min-w-0">
+                            <h3 className="font-display text-sm font-bold leading-snug text-deep-purple">
+                              {edu.degree}
+                            </h3>
+                            <p className="text-xs text-ink-muted">
+                              {edu.institution}
+                            </p>
+                          </div>
+                        </div>
 
-                  <div
-                    title="Oracle"
-                    className="inline-flex h-9 items-center rounded-xl border border-deep-purple/14 bg-white px-3 shadow-bento"
-                  >
-                    <img
-                      src={oracleLogo}
-                      alt="Oracle official logo"
-                      className="h-3 w-auto object-contain"
-                    />
-                  </div>
+                        <Badge tone={edu.tone} size="sm" mono>
+                          {edu.status}
+                        </Badge>
+                      </article>
+                    )
+                  })}
                 </div>
               </div>
+            </Reveal>
+          ) : null}
 
-              <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {CERTIFICATIONS.map((cert) => (
-                  <motion.li
-                    key={cert.id}
-                    whileHover={{ y: -2 }}
-                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                    className={cn(
-                      'group flex items-center gap-3 rounded-2xl border p-3 shadow-bento transition-shadow hover:shadow-bento-hover',
-                      CERT_CARD_THEMES[cert.tone] ?? CERT_CARD_THEMES.lavender,
-                    )}
-                  >
-                    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-deep-purple/12 bg-cream/95 shadow-sticker-sm transition-transform duration-200 group-hover:-rotate-6">
-                      <CourseIcon type={cert.iconType} />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="font-display text-xs sm:text-[0.85rem] font-bold leading-snug text-deep-purple">
-                        {cert.title}
-                      </p>
-                      <p className="mt-0.5 inline-flex items-center gap-1 text-[0.72rem] text-ink-muted">
-                        <BadgeCheck
-                          className="size-3 shrink-0 text-deep-purple/70"
-                          aria-hidden="true"
-                        />
-                        <span className="truncate">{cert.issuer}</span>
-                      </p>
+          {/* Right Column — Certifications with Official Platform Logos + Unique Course Icons */}
+          {hasCertifications ? (
+            <Reveal
+              delay={hasEducation ? 0.05 : 0}
+              className={hasEducation ? 'lg:col-span-7' : 'lg:col-span-12'}
+            >
+              <div
+                id="certifications"
+                className="surface-bento relative h-full overflow-hidden p-5 space-y-4 scroll-mt-24"
+              >
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#F472B6] via-[#FFE89A] to-[#8B5CF6]"
+                />
+
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                  <SectionHeading
+                    id="certifications-heading"
+                    eyebrow="CERTIFICATIONS"
+                    eyebrowTone="pink"
+                    title="Courses &"
+                    highlight="Credentials"
+                    highlightTone="butter"
+                  />
+
+                  {/* Official Platform Logos Bar */}
+                  {hasPlatforms ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      {certPlatforms.map((platform) => {
+                        const normalizedPlatformKey =
+                          typeof platform.key === 'string'
+                            ? platform.key.trim().toLowerCase()
+                            : ''
+                        const meta = PLATFORM_STYLE_META[
+                          normalizedPlatformKey
+                        ] ?? {
+                          alt: `${platform.title || platform.label} logo`,
+                          imgClass: 'h-6 w-auto object-contain',
+                          showLabel: true,
+                          pillClass: 'gap-1.5 px-2.5',
+                        }
+                        const platformSrc = resolveAsset({
+                          url: platform.logoUrl,
+                          key: platform.key,
+                        })
+                        if (!platformSrc) return null
+
+                        return (
+                          <div
+                            key={platform.key}
+                            title={platform.title || platform.label}
+                            className={cn(
+                              'inline-flex h-9 items-center rounded-xl border border-deep-purple/14 bg-white shadow-bento',
+                              meta.pillClass,
+                            )}
+                          >
+                            <img
+                              src={platformSrc}
+                              alt={meta.alt}
+                              onError={(event) =>
+                                applyLocalAssetFallback(event, platform.key)
+                              }
+                              className={meta.imgClass}
+                            />
+                            {meta.showLabel && platform.label ? (
+                              <span className="font-mono text-[0.68rem] font-semibold text-[#382B52]">
+                                {platform.label}
+                              </span>
+                            ) : null}
+                          </div>
+                        )
+                      })}
                     </div>
-                  </motion.li>
-                ))}
-              </ul>
-            </div>
-          </Reveal>
+                  ) : null}
+                </div>
+
+                <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {certifications.map((cert) => (
+                    <motion.li
+                      key={cert.id}
+                      whileHover={{ y: -2 }}
+                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                      className={cn(
+                        'group flex items-center gap-3 rounded-2xl border p-3 shadow-bento transition-shadow hover:shadow-bento-hover',
+                        CERT_CARD_THEMES[cert.tone] ?? CERT_CARD_THEMES.lavender,
+                      )}
+                    >
+                      <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-deep-purple/12 bg-cream/95 shadow-sticker-sm transition-transform duration-200 group-hover:-rotate-6">
+                        <CourseIcon type={cert.iconType} />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="font-display text-xs sm:text-[0.85rem] font-bold leading-snug text-deep-purple">
+                          {cert.title}
+                        </p>
+                        <p className="mt-0.5 inline-flex items-center gap-1 text-[0.72rem] text-ink-muted">
+                          <BadgeCheck
+                            className="size-3 shrink-0 text-deep-purple/70"
+                            aria-hidden="true"
+                          />
+                          <span className="truncate">{cert.issuer}</span>
+                        </p>
+                      </div>
+                    </motion.li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+          ) : null}
         </div>
       </div>
     </section>

@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { TECHNICAL_SKILL_CATEGORIES } from '../data/portfolio.js'
+import { usePortfolioData } from '../hooks/usePortfolioData.js'
 import { Reveal, SectionHeading } from '../components/ui/index.js'
 import { cn } from '../utils/cn.js'
 
@@ -110,7 +110,19 @@ const CARD_THEMES = {
   },
 }
 
+const CARD_THEMES_BY_TONE = {
+  lavender: CARD_THEMES.languages,
+  sky: CARD_THEMES.frontend,
+  pink: CARD_THEMES['backend-db'],
+  butter: CARD_THEMES['ai-ui-tools'],
+  neutral: CARD_THEMES.languages,
+}
+
 function TechnicalSkillsSection() {
+  const { skillCategories } = usePortfolioData()
+
+  if (!skillCategories || skillCategories.length === 0) return null
+
   return (
     <section
       id="skills"
@@ -130,8 +142,11 @@ function TechnicalSkillsSection() {
         </Reveal>
 
         <div className="grid grid-cols-1 gap-[var(--space-bento-gap)] sm:grid-cols-2 lg:grid-cols-3">
-          {TECHNICAL_SKILL_CATEGORIES.map((category, index) => {
-            const theme = CARD_THEMES[category.id] ?? CARD_THEMES.languages
+          {skillCategories.map((category, index) => {
+            const theme =
+              CARD_THEMES[category.id] ??
+              CARD_THEMES_BY_TONE[category.tone] ??
+              CARD_THEMES.languages
 
             return (
               <Reveal key={category.id} delay={index * 0.03} className="h-full">

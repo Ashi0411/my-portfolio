@@ -8,7 +8,7 @@ import {
   User,
   Users,
 } from 'lucide-react'
-import { PROJECTS } from '../data/portfolio.js'
+import { usePortfolioData } from '../hooks/usePortfolioData.js'
 import {
   Badge,
   Button,
@@ -120,13 +120,26 @@ function ProjectCard({ project, onSelect }) {
 }
 
 function FeaturedProjectsSection({ onSelectProject }) {
+  const { projects } = usePortfolioData()
   const [filter, setFilter] = useState('all')
 
-  const individualProjects = PROJECTS.filter((p) => p.type === 'individual')
-  const groupProjects = PROJECTS.filter((p) => p.type === 'group')
+  const individualProjects = projects.filter((p) => p.type === 'individual')
+  const groupProjects = projects.filter((p) => p.type === 'group')
 
-  const showIndividual = filter === 'all' || filter === 'individual'
-  const showGroup = filter === 'all' || filter === 'group'
+  if (individualProjects.length === 0 && groupProjects.length === 0) {
+    return null
+  }
+
+  const hasBothTypes =
+    individualProjects.length > 0 && groupProjects.length > 0
+  const effectiveFilter = hasBothTypes ? filter : 'all'
+
+  const showIndividual =
+    individualProjects.length > 0 &&
+    (effectiveFilter === 'all' || effectiveFilter === 'individual')
+  const showGroup =
+    groupProjects.length > 0 &&
+    (effectiveFilter === 'all' || effectiveFilter === 'group')
 
   return (
     <section
@@ -146,43 +159,45 @@ function FeaturedProjectsSection({ onSelectProject }) {
               highlightTone="lavender"
             />
 
-            <div
-              role="tablist"
-              aria-label="Filter projects by category"
-              className="inline-flex items-center gap-1 self-start rounded-2xl border border-deep-purple/12 bg-cream/85 p-1 shadow-bento sm:self-auto"
-            >
-              {FILTERS.map((item) => {
-                const active = filter === item.id
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setFilter(item.id)}
-                    className={cn(
-                      'relative rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
-                      active
-                        ? 'text-deep-purple'
-                        : 'text-ink-muted hover:text-deep-purple',
-                    )}
-                  >
-                    {active ? (
-                      <motion.span
-                        layoutId="project-filter-pill"
-                        transition={{
-                          type: 'spring',
-                          stiffness: 420,
-                          damping: 32,
-                        }}
-                        className="absolute inset-0 rounded-xl border border-lavender/70 bg-lavender-soft"
-                      />
-                    ) : null}
-                    <span className="relative z-10">{item.label}</span>
-                  </button>
-                )
-              })}
-            </div>
+            {hasBothTypes ? (
+              <div
+                role="tablist"
+                aria-label="Filter projects by category"
+                className="inline-flex items-center gap-1 self-start rounded-2xl border border-deep-purple/12 bg-cream/85 p-1 shadow-bento sm:self-auto"
+              >
+                {FILTERS.map((item) => {
+                  const active = effectiveFilter === item.id
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setFilter(item.id)}
+                      className={cn(
+                        'relative rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
+                        active
+                          ? 'text-deep-purple'
+                          : 'text-ink-muted hover:text-deep-purple',
+                      )}
+                    >
+                      {active ? (
+                        <motion.span
+                          layoutId="project-filter-pill"
+                          transition={{
+                            type: 'spring',
+                            stiffness: 420,
+                            damping: 32,
+                          }}
+                          className="absolute inset-0 rounded-xl border border-lavender/70 bg-lavender-soft"
+                        />
+                      ) : null}
+                      <span className="relative z-10">{item.label}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            ) : null}
           </div>
         </Reveal>
 

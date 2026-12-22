@@ -291,23 +291,3 @@
     transform: none;
   }
 }
-
-/* Clean Print Support for the Printable CV View */
-@media print {
-  body * {
-    visibility: hidden;
-  }
-  #printable-cv-sheet,
-  #printable-cv-sheet * {
-    visibility: visible;
-  }
-  #printable-cv-sheet {
-    position: fixed;
-    inset: 0;
-    background: #ffffff !important;
-    color: #1f1730 !important;
-    box-shadow: none !important;
-    border: none !important;
-    padding: 1.5rem !important;
-  }
-}

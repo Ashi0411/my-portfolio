@@ -1,7 +1,18 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { motion } from 'motion/react'
-import { ArrowUpRight, Check, Copy, Mail, Send, Sparkles } from 'lucide-react'
-import { CONTACT_INFO, SITE_META } from '../data/portfolio.js'
+import {
+  AlertCircle,
+  ArrowUpRight,
+  Check,
+  CheckCircle2,
+  Copy,
+  Loader2,
+  Mail,
+  Send,
+  Sparkles,
+} from 'lucide-react'
+import { usePortfolioData } from '../hooks/usePortfolioData.js'
+import { submitContactMessage } from '../services/contactService.js'
 import {
   Button,
   GitHubIcon,
@@ -24,17 +35,25 @@ function SparkleStar({ className = '' }) {
 }
 
 function ContactSection() {
+  const { contactInfo, siteMeta } = usePortfolioData()
   const [copied, setCopied] = useState(false)
   const [formState, setFormState] = useState({
     name: '',
     email: '',
     message: '',
+    website: '',
   })
-  const [draftNote, setDraftNote] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const submittingRef = useRef(false)
+  const [feedback, setFeedback] = useState({
+    type: 'idle', // 'idle' | 'success' | 'validation_error' | 'error'
+    message: '',
+    mailtoHref: null,
+  })
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(CONTACT_INFO.email)
+      await navigator.clipboard.writeText(contactInfo.email)
       setCopied(true)
       window.setTimeout(() => setCopied(false), 2000)
     } catch {
@@ -45,19 +64,55 @@ function ContactSection() {
   const handleChange = (event) => {
     const { name, value } = event.target
     setFormState((prev) => ({ ...prev, [name]: value }))
-    if (draftNote) setDraftNote('')
+    if (feedback.type !== 'idle') {
+      setFeedback({ type: 'idle', message: '', mailtoHref: null })
+    }
   }
 
-  const handleComposeMailto = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
-    const subject = encodeURIComponent(
-      `Portfolio Message from ${formState.name.trim() || 'Visitor'}`,
-    )
-    const body = encodeURIComponent(
-      `Hi Ashi,\n\n${formState.message.trim()}\n\nFrom: ${formState.name.trim()} (${formState.email.trim()})`,
-    )
-    window.location.href = `mailto:${CONTACT_INFO.email}?subject=${subject}&body=${body}`
-    setDraftNote('Opened your default email app with this draft ready to send.')
+    if (submittingRef.current) return
+
+    submittingRef.current = true
+    setIsSubmitting(true)
+    setFeedback({ type: 'idle', message: '', mailtoHref: null })
+
+    try {
+      const result = await submitContactMessage({
+        name: formState.name,
+        email: formState.email,
+        message: formState.message,
+        website: formState.website,
+        recipient: contactInfo.email,
+      })
+
+      if (result.ok && result.saved) {
+        setFormState({ name: '', email: '', message: '', website: '' })
+        setFeedback({
+          type: 'success',
+          message:
+            'Your message has been sent and saved. Thank you for reaching out!',
+          mailtoHref: null,
+        })
+      } else if (result.code === 'validation_error') {
+        setFeedback({
+          type: 'validation_error',
+          message: result.error,
+          mailtoHref: null,
+        })
+      } else {
+        setFeedback({
+          type: 'error',
+          message:
+            result.error ||
+            'Unable to send your message right now. Please use your email app instead.',
+          mailtoHref: result.fallbackRequired ? result.mailtoHref : null,
+        })
+      }
+    } finally {
+      submittingRef.current = false
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -111,102 +166,138 @@ function ContactSection() {
                 />
 
                 {/* Direct Email Card */}
-                <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-butter/90 bg-gradient-to-r from-butter-soft/95 via-cream/95 to-cream p-3 shadow-bento">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-[#382B52] bg-butter text-[#382B52] shadow-sticker-sm">
-                      <Mail className="size-4" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="font-mono text-[0.65rem] font-semibold uppercase tracking-wider text-ink-subtle">
-                        Email
-                      </p>
-                      <a
-                        href={`mailto:${CONTACT_INFO.email}`}
-                        className="block truncate font-mono text-xs font-semibold text-deep-purple hover:underline"
-                      >
-                        {CONTACT_INFO.email}
-                      </a>
+                {contactInfo.email ? (
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-butter/90 bg-gradient-to-r from-butter-soft/95 via-cream/95 to-cream p-3 shadow-bento">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-[#382B52] bg-butter text-[#382B52] shadow-sticker-sm">
+                        <Mail className="size-4" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="font-mono text-[0.65rem] font-semibold uppercase tracking-wider text-ink-subtle">
+                          Email
+                        </p>
+                        <a
+                          href={`mailto:${contactInfo.email}`}
+                          className="block truncate font-mono text-xs font-semibold text-deep-purple hover:underline"
+                        >
+                          {contactInfo.email}
+                        </a>
+                      </div>
                     </div>
-                  </div>
 
-                  <button
-                    type="button"
-                    onClick={handleCopyEmail}
-                    className="inline-flex items-center gap-1 rounded-xl border border-deep-purple/15 bg-lavender-soft px-2.5 py-1.5 font-mono text-[0.7rem] font-semibold text-deep-purple transition-colors hover:bg-lavender hover:text-[#382B52] cursor-pointer"
-                  >
-                    {copied ? (
-                      <>
-                        <Check className="size-3.5" aria-hidden="true" />
-                        <span>Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="size-3.5" aria-hidden="true" />
-                        <span>Copy</span>
-                      </>
-                    )}
-                  </button>
-                </div>
+                    <button
+                      type="button"
+                      onClick={handleCopyEmail}
+                      className="inline-flex items-center gap-1 rounded-xl border border-deep-purple/15 bg-lavender-soft px-2.5 py-1.5 font-mono text-[0.7rem] font-semibold text-deep-purple transition-colors hover:bg-lavender hover:text-[#382B52] cursor-pointer"
+                    >
+                      {copied ? (
+                        <>
+                          <Check className="size-3.5" aria-hidden="true" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="size-3.5" aria-hidden="true" />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                ) : null}
 
                 {/* Colourful Social Profile Cards */}
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  <a
-                    href={CONTACT_INFO.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-center justify-between gap-2 rounded-2xl border border-lavender/75 bg-gradient-to-br from-lavender-soft/95 to-cream p-3 shadow-bento transition-all hover:-translate-y-0.5 hover:shadow-bento-hover"
+                {contactInfo.githubUrl || contactInfo.linkedinUrl ? (
+                  <div
+                    className={
+                      contactInfo.githubUrl && contactInfo.linkedinUrl
+                        ? 'grid grid-cols-1 gap-2.5 sm:grid-cols-2'
+                        : 'grid grid-cols-1 gap-2.5'
+                    }
                   >
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-[#382B52] bg-[#382B52] text-[#FFFDF7] shadow-sticker-sm">
-                        <GitHubIcon className="size-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="font-display text-xs font-bold text-deep-purple">
-                          GitHub
-                        </p>
-                        <p className="truncate font-mono text-[0.68rem] text-ink-muted">
-                          {CONTACT_INFO.githubHandle}
-                        </p>
-                      </div>
-                    </div>
-                    <ArrowUpRight
-                      className="size-4 shrink-0 text-ink-subtle transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-deep-purple"
-                      aria-hidden="true"
-                    />
-                  </a>
+                    {contactInfo.githubUrl ? (
+                      <a
+                        href={contactInfo.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group flex items-center justify-between gap-2 rounded-2xl border border-lavender/75 bg-gradient-to-br from-lavender-soft/95 to-cream p-3 shadow-bento transition-all hover:-translate-y-0.5 hover:shadow-bento-hover"
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-[#382B52] bg-[#382B52] text-[#FFFDF7] shadow-sticker-sm">
+                            <GitHubIcon className="size-4" />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="font-display text-xs font-bold text-deep-purple">
+                              GitHub
+                            </p>
+                            {contactInfo.githubHandle ? (
+                              <p className="truncate font-mono text-[0.68rem] text-ink-muted">
+                                {contactInfo.githubHandle}
+                              </p>
+                            ) : null}
+                          </div>
+                        </div>
+                        <ArrowUpRight
+                          className="size-4 shrink-0 text-ink-subtle transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-deep-purple"
+                          aria-hidden="true"
+                        />
+                      </a>
+                    ) : null}
 
-                  <a
-                    href={CONTACT_INFO.linkedinUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-center justify-between gap-2 rounded-2xl border border-sky-blue/80 bg-gradient-to-br from-sky-blue-soft/95 to-cream p-3 shadow-bento transition-all hover:-translate-y-0.5 hover:shadow-bento-hover"
-                  >
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-[#382B52] bg-[#0A66C2] text-white shadow-sticker-sm">
-                        <LinkedInIcon className="size-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="font-display text-xs font-bold text-deep-purple">
-                          LinkedIn
-                        </p>
-                        <p className="truncate font-mono text-[0.68rem] text-ink-muted">
-                          Savishka Ashinshana
-                        </p>
-                      </div>
-                    </div>
-                    <ArrowUpRight
-                      className="size-4 shrink-0 text-ink-subtle transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-deep-purple"
-                      aria-hidden="true"
-                    />
-                  </a>
-                </div>
+                    {contactInfo.linkedinUrl ? (
+                      <a
+                        href={contactInfo.linkedinUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group flex items-center justify-between gap-2 rounded-2xl border border-sky-blue/80 bg-gradient-to-br from-sky-blue-soft/95 to-cream p-3 shadow-bento transition-all hover:-translate-y-0.5 hover:shadow-bento-hover"
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-[#382B52] bg-[#0A66C2] text-white shadow-sticker-sm">
+                            <LinkedInIcon className="size-4" />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="font-display text-xs font-bold text-deep-purple">
+                              LinkedIn
+                            </p>
+                            {contactInfo.linkedinHandle || siteMeta.displayName ? (
+                              <p className="truncate font-mono text-[0.68rem] text-ink-muted">
+                                {contactInfo.linkedinHandle || siteMeta.displayName}
+                              </p>
+                            ) : null}
+                          </div>
+                        </div>
+                        <ArrowUpRight
+                          className="size-4 shrink-0 text-ink-subtle transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-deep-purple"
+                          aria-hidden="true"
+                        />
+                      </a>
+                    ) : null}
+                  </div>
+                ) : null}
               </div>
 
               {/* Right Column — Digital Postcard Composer Form */}
               <form
-                onSubmit={handleComposeMailto}
+                onSubmit={handleSubmit}
+                noValidate
+                aria-busy={isSubmitting}
                 className="relative rounded-2xl border-[1.5px] border-deep-purple/15 bg-cream/95 p-4 sm:p-6 shadow-bento space-y-3.5 lg:col-span-7"
               >
+                {/* Honeypot trap for automated spam (inaccessible to normal visitors) */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
+                >
+                  <label htmlFor="contact-website">Website</label>
+                  <input
+                    id="contact-website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={formState.website}
+                    onChange={handleChange}
+                  />
+                </div>
                 {/* Postcard Header + Cute Pastel Stamp */}
                 <div className="flex items-center justify-between gap-3 border-b border-dashed border-deep-purple/15 pb-3">
                   <div className="flex items-center gap-2">
@@ -219,12 +310,14 @@ function ContactSection() {
                   </div>
 
                   {/* Decorative Postage Stamp Badge */}
-                  <span
-                    aria-hidden="true"
-                    className="inline-flex items-center gap-1 rounded-lg border-[1.5px] border-dashed border-[#382B52]/40 bg-gradient-to-br from-soft-pink/70 to-butter/70 px-2.5 py-1 font-mono text-[0.64rem] font-bold uppercase tracking-wider text-[#382B52] rotate-2"
-                  >
-                    {SITE_META.logo} ✦
-                  </span>
+                  {siteMeta.logo ? (
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex items-center gap-1 rounded-lg border-[1.5px] border-dashed border-[#382B52]/40 bg-gradient-to-br from-soft-pink/70 to-butter/70 px-2.5 py-1 font-mono text-[0.64rem] font-bold uppercase tracking-wider text-[#382B52] rotate-2"
+                    >
+                      {siteMeta.logo} ✦
+                    </span>
+                  ) : null}
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -240,10 +333,13 @@ function ContactSection() {
                       name="name"
                       type="text"
                       required
+                      minLength={2}
+                      maxLength={100}
+                      disabled={isSubmitting}
                       value={formState.name}
                       onChange={handleChange}
                       placeholder="Your name"
-                      className="w-full rounded-xl border border-deep-purple/15 bg-cream-muted/55 px-3.5 py-2.5 text-xs sm:text-sm text-deep-purple placeholder:text-ink-subtle/70 transition-colors focus:border-lavender focus:bg-cream"
+                      className="w-full rounded-xl border border-deep-purple/15 bg-cream-muted/55 px-3.5 py-2.5 text-xs sm:text-sm text-deep-purple placeholder:text-ink-subtle/70 transition-colors focus:border-lavender focus:bg-cream disabled:opacity-60"
                     />
                   </div>
 
@@ -259,10 +355,12 @@ function ContactSection() {
                       name="email"
                       type="email"
                       required
+                      maxLength={254}
+                      disabled={isSubmitting}
                       value={formState.email}
                       onChange={handleChange}
                       placeholder="you@example.com"
-                      className="w-full rounded-xl border border-deep-purple/15 bg-cream-muted/55 px-3.5 py-2.5 text-xs sm:text-sm text-deep-purple placeholder:text-ink-subtle/70 transition-colors focus:border-lavender focus:bg-cream"
+                      className="w-full rounded-xl border border-deep-purple/15 bg-cream-muted/55 px-3.5 py-2.5 text-xs sm:text-sm text-deep-purple placeholder:text-ink-subtle/70 transition-colors focus:border-lavender focus:bg-cream disabled:opacity-60"
                     />
                   </div>
                 </div>
@@ -279,34 +377,76 @@ function ContactSection() {
                     name="message"
                     rows={3}
                     required
+                    minLength={5}
+                    maxLength={3000}
+                    disabled={isSubmitting}
                     value={formState.message}
                     onChange={handleChange}
                     placeholder="Write a friendly hello or share an idea..."
-                    className="w-full resize-y rounded-xl border border-deep-purple/15 bg-cream-muted/55 px-3.5 py-2.5 text-xs sm:text-sm text-deep-purple placeholder:text-ink-subtle/70 transition-colors focus:border-lavender focus:bg-cream"
+                    className="w-full resize-y rounded-xl border border-deep-purple/15 bg-cream-muted/55 px-3.5 py-2.5 text-xs sm:text-sm text-deep-purple placeholder:text-ink-subtle/70 transition-colors focus:border-lavender focus:bg-cream disabled:opacity-60"
                   />
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                   <span className="text-[0.72rem] text-ink-subtle">
-                    Opens your email app with this draft pre-filled.
+                    Sent securely — direct email fallback always available.
                   </span>
                   <Button
                     type="submit"
                     variant="primary"
                     size="md"
-                    leftIcon={<Send className="size-3.5" />}
+                    disabled={isSubmitting}
+                    leftIcon={
+                      isSubmitting ? (
+                        <Loader2 className="size-3.5 animate-spin" />
+                      ) : (
+                        <Send className="size-3.5" />
+                      )
+                    }
                   >
-                    Compose Email
+                    {isSubmitting ? 'Sending...' : 'Send Message'}
                   </Button>
                 </div>
 
-                {draftNote ? (
+                {feedback.type === 'success' ? (
                   <p
                     role="status"
-                    className="rounded-xl border border-lavender/60 bg-lavender-soft/80 px-3 py-2 text-xs font-medium text-deep-purple"
+                    aria-live="polite"
+                    className="flex items-start gap-2 rounded-xl border border-sky-blue/70 bg-sky-blue-soft/85 px-3 py-2.5 text-xs font-medium text-deep-purple"
                   >
-                    {draftNote}
+                    <CheckCircle2
+                      className="mt-0.5 size-4 shrink-0 text-deep-purple"
+                      aria-hidden="true"
+                    />
+                    <span>{feedback.message}</span>
                   </p>
+                ) : null}
+
+                {feedback.type === 'validation_error' || feedback.type === 'error' ? (
+                  <div
+                    role="alert"
+                    aria-live="assertive"
+                    className="space-y-2 rounded-xl border border-soft-pink/85 bg-soft-pink-soft/90 px-3 py-2.5 text-xs text-deep-purple"
+                  >
+                    <p className="flex items-start gap-2 font-medium">
+                      <AlertCircle
+                        className="mt-0.5 size-4 shrink-0 text-[#BE185D]"
+                        aria-hidden="true"
+                      />
+                      <span>{feedback.message}</span>
+                    </p>
+                    {feedback.mailtoHref ? (
+                      <div className="pt-0.5">
+                        <a
+                          href={feedback.mailtoHref}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-deep-purple/20 bg-cream px-2.5 py-1.5 font-mono text-[0.7rem] font-semibold text-deep-purple transition-colors hover:bg-butter-soft"
+                        >
+                          <Mail className="size-3.5" aria-hidden="true" />
+                          <span>Open Email Draft Instead</span>
+                        </a>
+                      </div>
+                    ) : null}
+                  </div>
                 ) : null}
               </form>
             </div>

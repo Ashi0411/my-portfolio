@@ -1,21 +1,19 @@
-import financeLogo from '../../assets/project-finance.png'
-import studymateLogo from '../../assets/project-studymate.jpg'
-import zerotrustLogo from '../../assets/project-zerotrust.jpg'
+import {
+  applyLocalAssetFallback,
+  resolveAsset,
+} from '../../utils/assetResolver.js'
 import { cn } from '../../utils/cn.js'
 
-const REAL_LOGOS = {
+const LOGO_FRAME_STYLES = {
   zerotrust: {
-    src: zerotrustLogo,
     frameClass: 'bg-[#0c0f1e] border-sky-blue/40',
     imgClass: 'h-full w-full object-cover',
   },
   finance: {
-    src: financeLogo,
     frameClass: 'bg-white border-lavender/50',
     imgClass: 'h-full w-full object-cover scale-[1.22]',
   },
   studymate: {
-    src: studymateLogo,
     frameClass: 'bg-[#1f0a35] border-lavender/45',
     imgClass: 'h-full w-full object-cover',
   },
@@ -107,21 +105,36 @@ const SIZE_CLASSES = {
  * and colourful custom SVG emblems for Group Projects.
  */
 function ProjectPreview({ project, size = 'card' }) {
-  const realLogo = project.imageKey ? REAL_LOGOS[project.imageKey] : null
+  const resolvedSrc = resolveAsset({
+    url: project.imageUrl,
+    key: project.imageKey,
+  })
+  const normalizedImageKey =
+    typeof project.imageKey === 'string'
+      ? project.imageKey.trim().toLowerCase()
+      : ''
+  const frameStyle = normalizedImageKey
+    ? LOGO_FRAME_STYLES[normalizedImageKey]
+    : null
 
   return (
     <div
       className={cn(
         'relative shrink-0 overflow-hidden border shadow-sticker-sm transition-transform duration-200 group-hover:-rotate-3',
         SIZE_CLASSES[size] ?? SIZE_CLASSES.card,
-        realLogo ? realLogo.frameClass : 'border-deep-purple/18 bg-lavender-soft',
+        resolvedSrc
+          ? (frameStyle?.frameClass ?? 'bg-cream border-deep-purple/18')
+          : 'border-deep-purple/18 bg-lavender-soft',
       )}
     >
-      {realLogo ? (
+      {resolvedSrc ? (
         <img
-          src={realLogo.src}
+          src={resolvedSrc}
           alt={`${project.title} logo`}
-          className={realLogo.imgClass}
+          onError={(event) =>
+            applyLocalAssetFallback(event, project.imageKey)
+          }
+          className={frameStyle?.imgClass ?? 'h-full w-full object-cover'}
         />
       ) : (
         <GroupLogoArtwork type={project.previewType} />

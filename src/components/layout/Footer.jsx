@@ -1,10 +1,19 @@
 import { Heart, Mail, Sparkles } from 'lucide-react'
-import { CONTACT_INFO, NAV_LINKS, SITE_META } from '../../data/portfolio.js'
+import { usePortfolioData } from '../../hooks/usePortfolioData.js'
 import { GitHubIcon, LinkedInIcon } from '../ui/SocialIcons.jsx'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
 function Footer() {
+  const { contactInfo, navLinks, siteMeta } = usePortfolioData()
+  const logoRaw = siteMeta.logo?.trim() || ''
+  const dotIdx = logoRaw.indexOf('.')
+  const logoPrimary = dotIdx > 0 ? logoRaw.slice(0, dotIdx) : logoRaw
+  const logoSuffix = dotIdx > 0 ? logoRaw.slice(dotIdx) : ''
+  const hasSocialButtons = Boolean(
+    contactInfo.githubUrl || contactInfo.linkedinUrl || contactInfo.email,
+  )
+
   return (
     <footer className="pb-6 pt-2">
       <div className="universe-container">
@@ -30,71 +39,89 @@ function Footer() {
                   >
                     <Sparkles className="size-4" />
                   </span>
-                  <span>
-                    {SITE_META.logo.split('.')[0]}
-                    <span className="text-ink-muted">.dev</span>
-                  </span>
+                  {logoPrimary ? (
+                    <span>
+                      {logoPrimary}
+                      {logoSuffix ? (
+                        <span className="text-ink-muted">{logoSuffix}</span>
+                      ) : null}
+                    </span>
+                  ) : null}
                 </a>
-                <p className="text-xs sm:text-sm text-ink-muted">
-                  {SITE_META.closingMessage}
-                </p>
+                {siteMeta.closingMessage ? (
+                  <p className="text-xs sm:text-sm text-ink-muted">
+                    {siteMeta.closingMessage}
+                  </p>
+                ) : null}
               </div>
 
               {/* Quick Section Navigation */}
-              <nav
-                aria-label="Footer navigation"
-                className="flex flex-wrap items-center gap-x-1 gap-y-1"
-              >
-                {NAV_LINKS.map((link) => (
-                  <a
-                    key={link.id}
-                    href={link.href}
-                    className="rounded-full px-2.5 py-1 text-xs font-medium text-ink-muted transition-colors hover:bg-cream hover:text-deep-purple"
-                  >
-                    {link.label}
-                  </a>
-                ))}
-              </nav>
+              {navLinks.length > 0 ? (
+                <nav
+                  aria-label="Footer navigation"
+                  className="flex flex-wrap items-center gap-x-1 gap-y-1"
+                >
+                  {navLinks.map((link) => (
+                    <a
+                      key={link.id}
+                      href={link.href}
+                      className="rounded-full px-2.5 py-1 text-xs font-medium text-ink-muted transition-colors hover:bg-cream hover:text-deep-purple"
+                    >
+                      {link.label}
+                    </a>
+                  ))}
+                </nav>
+              ) : null}
 
               {/* Colourful Social Buttons (No Duplicate Up Arrow) */}
-              <div className="flex flex-wrap items-center gap-2">
-                <a
-                  href={CONTACT_INFO.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="GitHub profile"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-lavender/80 bg-lavender-soft/90 px-3 py-1.5 text-xs font-semibold text-deep-purple shadow-bento transition-all hover:-translate-y-0.5 hover:bg-lavender hover:text-[#382B52]"
-                >
-                  <GitHubIcon className="size-3.5" />
-                  <span>GitHub</span>
-                </a>
+              {hasSocialButtons ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  {contactInfo.githubUrl ? (
+                    <a
+                      href={contactInfo.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="GitHub profile"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-lavender/80 bg-lavender-soft/90 px-3 py-1.5 text-xs font-semibold text-deep-purple shadow-bento transition-all hover:-translate-y-0.5 hover:bg-lavender hover:text-[#382B52]"
+                    >
+                      <GitHubIcon className="size-3.5" />
+                      <span>GitHub</span>
+                    </a>
+                  ) : null}
 
-                <a
-                  href={CONTACT_INFO.linkedinUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="LinkedIn profile"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-sky-blue/85 bg-sky-blue-soft/90 px-3 py-1.5 text-xs font-semibold text-deep-purple shadow-bento transition-all hover:-translate-y-0.5 hover:bg-sky-blue hover:text-[#382B52]"
-                >
-                  <LinkedInIcon className="size-3.5" />
-                  <span>LinkedIn</span>
-                </a>
+                  {contactInfo.linkedinUrl ? (
+                    <a
+                      href={contactInfo.linkedinUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="LinkedIn profile"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-sky-blue/85 bg-sky-blue-soft/90 px-3 py-1.5 text-xs font-semibold text-deep-purple shadow-bento transition-all hover:-translate-y-0.5 hover:bg-sky-blue hover:text-[#382B52]"
+                    >
+                      <LinkedInIcon className="size-3.5" />
+                      <span>LinkedIn</span>
+                    </a>
+                  ) : null}
 
-                <a
-                  href={`mailto:${CONTACT_INFO.email}`}
-                  aria-label="Email contact"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-soft-pink/85 bg-soft-pink-soft/90 px-3 py-1.5 text-xs font-semibold text-deep-purple shadow-bento transition-all hover:-translate-y-0.5 hover:bg-soft-pink hover:text-[#382B52]"
-                >
-                  <Mail className="size-3.5" aria-hidden="true" />
-                  <span>Email</span>
-                </a>
-              </div>
+                  {contactInfo.email ? (
+                    <a
+                      href={`mailto:${contactInfo.email}`}
+                      aria-label="Email contact"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-soft-pink/85 bg-soft-pink-soft/90 px-3 py-1.5 text-xs font-semibold text-deep-purple shadow-bento transition-all hover:-translate-y-0.5 hover:bg-soft-pink hover:text-[#382B52]"
+                    >
+                      <Mail className="size-3.5" aria-hidden="true" />
+                      <span>Email</span>
+                    </a>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
 
             {/* Bottom Copyright & University Strip */}
             <div className="mt-5 flex flex-col gap-2 border-t border-deep-purple/10 pt-4 text-xs text-ink-subtle sm:flex-row sm:items-center sm:justify-between">
               <p>
-                © {CURRENT_YEAR} {SITE_META.displayName}. All rights reserved.
+                © {CURRENT_YEAR}
+                {siteMeta.displayName ? ` ${siteMeta.displayName}.` : ''} All
+                rights reserved.
               </p>
               <p className="inline-flex items-center gap-1.5 font-mono text-[0.72rem] text-ink-muted">
                 <span>Crafted with</span>
@@ -102,7 +129,7 @@ function Footer() {
                   className="size-3.5 fill-soft-pink text-[#DB2777]"
                   aria-hidden="true"
                 />
-                <span>· {SITE_META.university}</span>
+                {siteMeta.university ? <span>· {siteMeta.university}</span> : null}
               </p>
             </div>
           </div>

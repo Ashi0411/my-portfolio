@@ -3,7 +3,8 @@ import { MotionConfig } from 'motion/react'
 import Footer from './components/layout/Footer.jsx'
 import Navbar from './components/layout/Navbar.jsx'
 import UniverseBackground from './components/layout/UniverseBackground.jsx'
-import { BackToTop, CvModal, ProjectModal } from './components/ui/index.js'
+import { BackToTop, ProjectModal } from './components/ui/index.js'
+import PortfolioProvider from './context/PortfolioProvider.jsx'
 import { useTheme } from './hooks/useTheme.js'
 import {
   BeyondClassroomSection,
@@ -18,10 +19,10 @@ import {
 function App() {
   const { theme, toggleTheme } = useTheme()
   const [selectedProject, setSelectedProject] = useState(null)
-  const [cvOpen, setCvOpen] = useState(false)
 
   return (
-    <MotionConfig reducedMotion="user">
+    <PortfolioProvider>
+      <MotionConfig reducedMotion="user">
       <UniverseBackground pattern="dots" showOrbs>
         <a
           href="#main-content"
@@ -33,12 +34,10 @@ function App() {
         <Navbar
           theme={theme}
           onToggleTheme={toggleTheme}
-          onOpenCv={() => setCvOpen(true)}
         />
 
         <main id="main-content">
           <HeroSection
-            onOpenCv={() => setCvOpen(true)}
             onSelectProject={setSelectedProject}
           />
           <ExploreWorldSection />
@@ -56,9 +55,9 @@ function App() {
           project={selectedProject}
           onClose={() => setSelectedProject(null)}
         />
-        <CvModal open={cvOpen} onClose={() => setCvOpen(false)} />
       </UniverseBackground>
     </MotionConfig>
+    </PortfolioProvider>
   )
 }
 

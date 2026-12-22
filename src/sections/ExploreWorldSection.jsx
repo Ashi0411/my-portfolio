@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { CAREER_INTERESTS } from '../data/portfolio.js'
+import { usePortfolioData } from '../hooks/usePortfolioData.js'
 import { Reveal, SectionHeading } from '../components/ui/index.js'
 import { cn } from '../utils/cn.js'
 
@@ -176,6 +176,10 @@ const BADGE_BG = {
 }
 
 function ExploreWorldSection() {
+  const { careerInterests } = usePortfolioData()
+
+  if (!careerInterests || careerInterests.length === 0) return null
+
   return (
     <section
       id="interests"
@@ -201,7 +205,7 @@ function ExploreWorldSection() {
 
         {/* Compact 3 + 4 Asymmetric Bento Mosaic */}
         <div className="grid grid-cols-1 gap-[var(--space-bento-gap)] sm:grid-cols-2 lg:grid-cols-12">
-          {CAREER_INTERESTS.map((area, index) => {
+          {careerInterests.map((area, index) => {
             const spanClass = index < 3 ? 'lg:col-span-4' : 'lg:col-span-3'
 
             return (

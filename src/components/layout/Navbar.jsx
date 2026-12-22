@@ -1,16 +1,21 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Download, Menu, Moon, Sparkles, Sun, X } from 'lucide-react'
-import { NAV_LINKS, SITE_META } from '../../data/portfolio.js'
+import { Menu, Moon, Sparkles, Sun, X } from 'lucide-react'
 import { useActiveSection } from '../../hooks/useActiveSection.js'
+import { usePortfolioData } from '../../hooks/usePortfolioData.js'
 import { cn } from '../../utils/cn.js'
 
-const SECTION_IDS = NAV_LINKS.map((item) => item.id)
-
-function Navbar({ theme, onToggleTheme, onOpenCv }) {
+function Navbar({ theme, onToggleTheme }) {
+  const { navLinks, siteMeta } = usePortfolioData()
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const activeId = useActiveSection(SECTION_IDS)
+  const sectionIds = useMemo(() => navLinks.map((item) => item.id), [navLinks])
+  const activeId = useActiveSection(sectionIds)
+
+  const logoRaw = siteMeta.logo?.trim() || ''
+  const dotIdx = logoRaw.indexOf('.')
+  const logoPrimary = dotIdx > 0 ? logoRaw.slice(0, dotIdx) : logoRaw
+  const logoSuffix = dotIdx > 0 ? logoRaw.slice(dotIdx) : ''
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 14)
@@ -52,49 +57,55 @@ function Navbar({ theme, onToggleTheme, onOpenCv }) {
             >
               <Sparkles className="size-4" />
             </span>
-            <span>
-              {SITE_META.logo.split('.')[0]}
-              <span className="text-ink-muted">.dev</span>
-            </span>
+            {logoPrimary ? (
+              <span>
+                {logoPrimary}
+                {logoSuffix ? (
+                  <span className="text-ink-muted">{logoSuffix}</span>
+                ) : null}
+              </span>
+            ) : null}
           </a>
 
           {/* Desktop Navigation Pill */}
-          <nav
-            aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-0.5 rounded-full border border-deep-purple/10 bg-cream-muted/75 p-1"
-          >
-            {NAV_LINKS.map((link) => {
-              const isActive = activeId === link.id
-              return (
-                <a
-                  key={link.id}
-                  href={link.href}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={cn(
-                    'relative rounded-full px-2.5 xl:px-3 py-1.5 text-xs xl:text-[0.8125rem] font-medium transition-colors duration-200',
-                    isActive
-                      ? 'text-deep-purple font-semibold'
-                      : 'text-ink-muted hover:text-deep-purple',
-                  )}
-                >
-                  {isActive ? (
-                    <motion.span
-                      layoutId="active-nav-pill"
-                      transition={{
-                        type: 'spring',
-                        stiffness: 420,
-                        damping: 32,
-                      }}
-                      className="absolute inset-0 -z-0 rounded-full border border-lavender/70 bg-gradient-to-r from-lavender-soft via-soft-pink-soft/80 to-sky-blue-soft/80"
-                    />
-                  ) : null}
-                  <span className="relative z-10">{link.label}</span>
-                </a>
-              )
-            })}
-          </nav>
+          {navLinks.length > 0 ? (
+            <nav
+              aria-label="Primary navigation"
+              className="hidden lg:flex items-center gap-0.5 rounded-full border border-deep-purple/10 bg-cream-muted/75 p-1"
+            >
+              {navLinks.map((link) => {
+                const isActive = activeId === link.id
+                return (
+                  <a
+                    key={link.id}
+                    href={link.href}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={cn(
+                      'relative rounded-full px-2.5 xl:px-3 py-1.5 text-xs xl:text-[0.8125rem] font-medium transition-colors duration-200',
+                      isActive
+                        ? 'text-deep-purple font-semibold'
+                        : 'text-ink-muted hover:text-deep-purple',
+                    )}
+                  >
+                    {isActive ? (
+                      <motion.span
+                        layoutId="active-nav-pill"
+                        transition={{
+                          type: 'spring',
+                          stiffness: 420,
+                          damping: 32,
+                        }}
+                        className="absolute inset-0 -z-0 rounded-full border border-lavender/70 bg-gradient-to-r from-lavender-soft via-soft-pink-soft/80 to-sky-blue-soft/80"
+                      />
+                    ) : null}
+                    <span className="relative z-10">{link.label}</span>
+                  </a>
+                )
+              })}
+            </nav>
+          ) : null}
 
-          {/* Right Controls: Theme Toggle, CV Button, Mobile Menu */}
+          {/* Right Controls: Theme Toggle, Mobile Menu */}
           <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
@@ -112,15 +123,6 @@ function Navbar({ theme, onToggleTheme, onOpenCv }) {
               ) : (
                 <Moon className="size-4" aria-hidden="true" />
               )}
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenCv}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#382B52] bg-lavender px-3.5 py-1.5 font-display text-xs font-semibold text-[#382B52] shadow-sticker-sm transition-all hover:-translate-y-0.5 hover:bg-butter cursor-pointer"
-            >
-              <Download className="size-3.5" aria-hidden="true" />
-              <span>CV</span>
             </button>
 
             <button
@@ -155,7 +157,7 @@ function Navbar({ theme, onToggleTheme, onOpenCv }) {
               className="mt-2 overflow-hidden rounded-2xl border border-deep-purple/15 bg-cream/95 p-3 shadow-bento-hover backdrop-blur-md lg:hidden"
             >
               <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-                {NAV_LINKS.map((link) => {
+                {navLinks.map((link) => {
                   const isActive = activeId === link.id
                   return (
                     <a
@@ -180,19 +182,6 @@ function Navbar({ theme, onToggleTheme, onOpenCv }) {
                     </a>
                   )
                 })}
-              </div>
-              <div className="mt-2.5 border-t border-deep-purple/10 pt-2.5 sm:hidden">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false)
-                    onOpenCv()
-                  }}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#382B52] bg-lavender px-4 py-2 font-display text-xs font-semibold text-[#382B52] shadow-sticker-sm cursor-pointer"
-                >
-                  <Download className="size-3.5" aria-hidden="true" />
-                  <span>Preview &amp; Download CV</span>
-                </button>
               </div>
             </motion.nav>
           ) : null}

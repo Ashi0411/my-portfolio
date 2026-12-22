@@ -1,23 +1,23 @@
 import { motion } from 'motion/react'
 import { Sparkles } from 'lucide-react'
-import naiaLogo from '../assets/naia-logo.png'
-import nsbmIeeeLogo from '../assets/nsbm-ieee-logo.jpg'
-import { BEYOND_THE_CLASSROOM } from '../data/portfolio.js'
+import { usePortfolioData } from '../hooks/usePortfolioData.js'
 import { Badge, Reveal, SectionHeading } from '../components/ui/index.js'
+import {
+  applyLocalAssetFallback,
+  resolveAsset,
+} from '../utils/assetResolver.js'
 import { cn } from '../utils/cn.js'
 
-const LOGOS = {
-  naia: {
-    src: naiaLogo,
-    frameClass: 'bg-[#0e0622] border-lavender/45',
-  },
-  ieee: {
-    src: nsbmIeeeLogo,
-    frameClass: 'bg-white border-deep-purple/15',
-  },
+const LOGO_FRAME_CLASSES = {
+  naia: 'bg-[#0e0622] border-lavender/45',
+  ieee: 'bg-white border-deep-purple/15',
 }
 
 function BeyondClassroomSection() {
+  const { activities } = usePortfolioData()
+
+  if (!activities || activities.length === 0) return null
+
   return (
     <section
       id="activities"
@@ -46,8 +46,18 @@ function BeyondClassroomSection() {
         </Reveal>
 
         <div className="grid grid-cols-1 gap-[var(--space-bento-gap)] md:grid-cols-2">
-          {BEYOND_THE_CLASSROOM.map((activity, index) => {
-            const logo = LOGOS[activity.logoKey]
+          {activities.map((activity, index) => {
+            const logoSrc = resolveAsset({
+              url: activity.logoUrl,
+              key: activity.logoKey,
+            })
+            const normalizedLogoKey =
+              typeof activity.logoKey === 'string'
+                ? activity.logoKey.trim().toLowerCase()
+                : ''
+            const frameClass =
+              (normalizedLogoKey && LOGO_FRAME_CLASSES[normalizedLogoKey]) ||
+              'bg-white border-deep-purple/15'
 
             return (
               <Reveal key={activity.id} delay={index * 0.05} className="h-full">
@@ -65,16 +75,19 @@ function BeyondClassroomSection() {
                   />
 
                   {/* Full-Bleed Square Logo Box */}
-                  {logo ? (
+                  {logoSrc ? (
                     <div
                       className={cn(
                         'relative z-10 size-16 sm:size-20 shrink-0 overflow-hidden rounded-2xl border shadow-sticker-sm transition-transform duration-200 group-hover:-rotate-3',
-                        logo.frameClass,
+                        frameClass,
                       )}
                     >
                       <img
-                        src={logo.src}
+                        src={logoSrc}
                         alt={activity.logoAlt}
+                        onError={(event) =>
+                          applyLocalAssetFallback(event, activity.logoKey)
+                        }
                         className="h-full w-full object-cover"
                       />
                     </div>
