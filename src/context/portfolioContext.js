@@ -1,22 +1,24 @@
 import { createContext } from 'react'
-import { getLocalPortfolioSnapshot } from '../services/portfolioService.js'
+import { getEmptyPortfolioState } from '../services/portfolioService.js'
 
-const initialSnapshot = getLocalPortfolioSnapshot()
+const emptyState = getEmptyPortfolioState()
 
 export const PortfolioContext = createContext({
-  data: initialSnapshot,
-  source: 'local',
+  status: 'loading', // 'loading' | 'ready' | 'unavailable'
+  data: emptyState,
+  source: 'loading',
   sectionSources: {
-    profile: 'local',
-    settings: 'local',
-    socialLinks: 'local',
-    careerInterests: 'local',
-    projects: 'local',
-    skills: 'local',
-    education: 'local',
-    certifications: 'local',
-    activities: 'local',
+    profile: 'loading',
+    settings: 'loading',
+    socialLinks: 'loading',
+    careerInterests: 'loading',
+    projects: 'loading',
+    skills: 'loading',
+    education: 'loading',
+    certifications: 'loading',
+    activities: 'loading',
   },
-  isHydrating: false,
+  isHydrating: true,
   errors: null,
+  retry: async () => {},
 })

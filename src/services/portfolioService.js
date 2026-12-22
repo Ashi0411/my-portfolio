@@ -136,10 +136,49 @@ function buildVisibleNavLinks(data) {
   })
 }
 
+const EMPTY_SITE_META = {
+  logo: '',
+  displayName: '',
+  shortName: '',
+  role: '',
+  degree: '',
+  university: '',
+  batch: '',
+  closingMessage: '',
+}
+
+const EMPTY_CONTACT_INFO = {
+  email: '',
+  githubUrl: '',
+  githubHandle: '',
+  linkedinUrl: '',
+  linkedinHandle: '',
+}
+
+/**
+ * Neutral empty portfolio state used while an initial Supabase fetch is pending
+ * or when a cold-start Supabase fetch fails (never exposes stale static data).
+ */
+export function getEmptyPortfolioState() {
+  return {
+    siteMeta: { ...EMPTY_SITE_META },
+    navLinks: [],
+    contactInfo: { ...EMPTY_CONTACT_INFO },
+    heroContent: null,
+    heroProjects: [],
+    careerInterests: [],
+    projects: [],
+    skillCategories: [],
+    education: [],
+    certifications: [],
+    certPlatforms: [],
+    activities: [],
+  }
+}
+
 /**
  * Returns the verified local portfolio snapshot.
- * Preserved intact as the synchronous initial render state and offline fallback
- * when Supabase is unconfigured or completely unreachable.
+ * Used ONLY when Supabase is not configured (local development without DB).
  */
 export function getLocalPortfolioSnapshot() {
   const projects = normalizeLocalProjects()
@@ -390,24 +429,31 @@ export function resetPortfolioDataCache() {
 /**
  * Fetches published portfolio content from Supabase using `Promise.allSettled`.
  *
- * Authoritative empty-state & fallback rules:
- * - Successful empty responses (`error === null` with `[]` or `null`) are
- *   authoritative and NEVER restore deleted or unpublished records from the
- *   static snapshot.
- * - Failed top-level queries (`error !== null`) preserve local fallback ONLY
- *   when Supabase is unreachable (all queries fail) and no prior authoritative
- *   DB state exists. During partial failures (some queries succeed, another
- *   table fails), failed sections prefer an empty state rather than risking
- *   reintroducing previously deleted/unpublished static records.
+ * Production hardening & authoritative empty-state rules:
+ * - Unconfigured Supabase (`!isSupabaseConfigured` without an explicit client):
+ *   returns the verified local static snapshot for local development.
+ * - Configured Supabase, cold-start total failure (all queries fail and no
+ *   prior authoritative DB state exists): returns `status: 'unavailable'` with
+ *   a neutral empty state — NEVER displays stale static snapshot content.
+ * - Configured Supabase, failure after prior authoritative DB load in the same
+ *   session: preserves the last successfully loaded DB data.
+ * - Successful empty responses (`error === null` with `[]` or `null`):
+ *   authoritative across all sections and nested relations.
+ * - Partial failures: healthy tables hydrate normally while failed tables
+ *   preserve prior authoritative DB state or remain empty (never stale static).
  * - Never selects `profiles.cv_url`.
- * - Explicitly filters `is_published = true` / `is_public = true` in addition to RLS.
  */
-export async function getPortfolioData({ client, forceRefresh = false } = {}) {
+export async function getPortfolioData({
+  client,
+  forceRefresh = false,
+  previousResult: explicitPrevious = null,
+} = {}) {
   const activeClient = client ?? supabase
   const isDefaultSingleton = !client
 
   if (!activeClient || (!client && !isSupabaseConfigured)) {
     return {
+      status: 'ready',
       data: getLocalPortfolioSnapshot(),
       source: 'local',
       sectionSources: {
@@ -431,7 +477,8 @@ export async function getPortfolioData({ client, forceRefresh = false } = {}) {
     if (inFlightDefaultFetch) return inFlightDefaultFetch
   }
 
-  const previousResult = isDefaultSingleton ? cachedDefaultResult : null
+  const previousResult =
+    explicitPrevious ?? (isDefaultSingleton ? cachedDefaultResult : null)
 
   const executeFetch = async () => {
     const fallback = getLocalPortfolioSnapshot()
@@ -554,30 +601,36 @@ export async function getPortfolioData({ client, forceRefresh = false } = {}) {
 
     const anyQuerySucceeded = allResults.some((r) => !r.error)
 
-    // Complete Supabase outage / offline:
-    // - If we already loaded authoritative DB state earlier in this session, keep it
-    //   so previously deleted/unpublished content can never reappear.
-    // - Otherwise fall back safely to the verified local snapshot.
+    // Complete Supabase outage / failure when Supabase IS configured:
+    // - If authoritative DB data was already loaded in this session, preserve it.
+    // - On cold start (no prior authoritative DB data), return a neutral
+    //   `unavailable` state instead of showing stale static snapshot content.
     if (!anyQuerySucceeded) {
-      if (previousResult && previousResult.source !== 'local') {
+      if (
+        previousResult &&
+        (previousResult.source === 'supabase' ||
+          previousResult.source === 'partial')
+      ) {
         return {
           ...previousResult,
+          status: 'ready',
           errors,
         }
       }
       return {
-        data: fallback,
-        source: 'local',
+        status: 'unavailable',
+        data: getEmptyPortfolioState(),
+        source: 'error',
         sectionSources: {
-          profile: 'local',
-          settings: 'local',
-          socialLinks: 'local',
-          careerInterests: 'local',
-          projects: 'local',
-          skills: 'local',
-          education: 'local',
-          certifications: 'local',
-          activities: 'local',
+          profile: 'error',
+          settings: 'error',
+          socialLinks: 'error',
+          careerInterests: 'error',
+          projects: 'error',
+          skills: 'error',
+          education: 'error',
+          certifications: 'error',
+          activities: 'error',
         },
         supabaseReady: true,
         errors,
@@ -589,46 +642,19 @@ export async function getPortfolioData({ client, forceRefresh = false } = {}) {
     // 2. Partial query failures prefer prior authoritative DB state or an empty state
     //    rather than risking restoring previously deleted/unpublished static content.
     const prevData =
-      previousResult && previousResult.source !== 'local'
+      previousResult &&
+      (previousResult.source === 'supabase' ||
+        previousResult.source === 'partial')
         ? previousResult.data
         : null
     const prevSources =
-      previousResult && previousResult.source !== 'local'
+      previousResult &&
+      (previousResult.source === 'supabase' ||
+        previousResult.source === 'partial')
         ? previousResult.sectionSources
         : null
 
-    const emptySiteMeta = {
-      logo: '',
-      displayName: '',
-      shortName: '',
-      role: '',
-      degree: '',
-      university: '',
-      batch: '',
-      closingMessage: '',
-    }
-    const emptyContactInfo = {
-      email: '',
-      githubUrl: '',
-      githubHandle: '',
-      linkedinUrl: '',
-      linkedinHandle: '',
-    }
-
-    const merged = {
-      siteMeta: emptySiteMeta,
-      navLinks: [],
-      contactInfo: emptyContactInfo,
-      heroContent: null,
-      heroProjects: [],
-      careerInterests: [],
-      projects: [],
-      skillCategories: [],
-      education: [],
-      certifications: [],
-      certPlatforms: [],
-      activities: [],
-    }
+    const merged = getEmptyPortfolioState()
 
     const sectionSources = {
       profile: 'empty',
@@ -736,7 +762,7 @@ export async function getPortfolioData({ client, forceRefresh = false } = {}) {
       sectionSources.socialLinks = 'supabase'
     } else {
       merged.contactInfo = {
-        ...emptyContactInfo,
+        ...EMPTY_CONTACT_INFO,
         email: resolvedProfileEmail,
       }
       sectionSources.socialLinks = 'error'
@@ -843,6 +869,7 @@ export async function getPortfolioData({ client, forceRefresh = false } = {}) {
           : 'local'
 
     return {
+      status: 'ready',
       data: merged,
       source: overallSource,
       sectionSources,
@@ -854,7 +881,10 @@ export async function getPortfolioData({ client, forceRefresh = false } = {}) {
   if (isDefaultSingleton) {
     inFlightDefaultFetch = executeFetch()
       .then((result) => {
-        cachedDefaultResult = result
+        // Cache only authoritative DB responses so cold-start outages can retry cleanly.
+        if (result.status === 'ready') {
+          cachedDefaultResult = result
+        }
         return result
       })
       .finally(() => {
