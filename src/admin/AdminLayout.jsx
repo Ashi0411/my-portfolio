@@ -15,11 +15,11 @@ import {
   Moon,
   Settings,
   ShieldCheck,
-  Sparkles,
   Sun,
   Wrench,
   X,
 } from 'lucide-react'
+import brandLogo from '../assets/brand-logo.png'
 import { Badge } from '../components/ui/index.js'
 import { cn } from '../utils/cn.js'
 import { navigate } from '../utils/router.js'
@@ -114,13 +114,22 @@ function AdminLayout({ currentPath, theme, onToggleTheme, unreadCount = 0, child
             <button
               type="button"
               onClick={() => handleSelectNav('/admin/dashboard')}
-              className="inline-flex items-center gap-2 font-display text-base sm:text-lg font-bold text-deep-purple cursor-pointer"
+              className="group inline-flex min-w-0 items-center gap-2.5 font-display text-sm sm:text-base font-bold text-deep-purple cursor-pointer"
             >
-              <span className="inline-flex size-8 items-center justify-center rounded-xl border-[1.5px] border-[#382B52] bg-gradient-to-br from-lavender via-soft-pink/80 to-sky-blue/85 text-[#382B52] shadow-sticker-sm">
-                <Sparkles className="size-4" aria-hidden="true" />
+              <span className="inline-flex size-8 sm:size-9 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-lavender/55 shadow-sticker-sm transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3">
+                <img
+                  src={brandLogo}
+                  alt=""
+                  width={36}
+                  height={36}
+                  className="size-full object-contain"
+                />
               </span>
-              <span>
-                ashi<span className="text-ink-muted">.admin</span>
+              <span className="truncate">
+                Admin{' '}
+                <span className="text-ink-muted font-semibold">
+                  Savishka Ashinshana
+                </span>
               </span>
             </button>
 

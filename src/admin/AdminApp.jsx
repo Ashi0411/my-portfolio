@@ -108,6 +108,14 @@ function AdminRouter({ theme, onToggleTheme }) {
 }
 
 function AdminApp({ theme, onToggleTheme }) {
+  useEffect(() => {
+    const previousTitle = document.title
+    document.title = 'Admin Savishka Ashinshana'
+    return () => {
+      document.title = previousTitle || 'Savishka Ashinshana'
+    }
+  }, [])
+
   return (
     <AdminAuthProvider>
       <MotionConfig reducedMotion="user">

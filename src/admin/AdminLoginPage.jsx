@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { ArrowLeft, Loader2, Lock, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowLeft, Loader2, Lock, Sparkles } from 'lucide-react'
+import brandLogo from '../assets/brand-logo.png'
 import { Button } from '../components/ui/index.js'
 import { isSupabaseConfigured } from '../lib/supabase.js'
 import { navigate } from '../utils/router.js'
@@ -48,15 +49,20 @@ function AdminLoginPage() {
 
           <div className="space-y-5 pt-1">
             <div className="space-y-2 text-center">
-              <div className="mx-auto inline-flex size-12 items-center justify-center rounded-2xl border-[1.5px] border-[#382B52] bg-gradient-to-br from-lavender via-soft-pink/80 to-sky-blue/85 text-[#382B52] shadow-sticker-sm">
-                <ShieldCheck className="size-6" aria-hidden="true" />
+              <div className="mx-auto inline-flex size-14 items-center justify-center overflow-hidden rounded-full ring-2 ring-lavender/55 shadow-sticker-sm">
+                <img
+                  src={brandLogo}
+                  alt="Savishka Ashinshana logo"
+                  width={56}
+                  height={56}
+                  className="size-full object-contain"
+                />
               </div>
-              <h1 className="font-display text-2xl font-bold text-deep-purple">
-                Admin Sign In
+              <h1 className="font-display text-xl sm:text-2xl font-bold text-deep-purple">
+                Admin Savishka Ashinshana
               </h1>
               <p className="text-xs sm:text-sm text-ink-muted">
-                Restricted to verified active administrators for{' '}
-                <span className="font-mono font-semibold text-deep-purple">ashi.dev</span>.
+                Restricted to verified active administrators.
               </p>
             </div>
 

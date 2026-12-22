@@ -135,11 +135,6 @@ function HeroSection({ onSelectProject }) {
                   {siteMeta.batch ? ` · Batch ${siteMeta.batch}` : ''}
                 </span>
               ) : null}
-              <div className="flex items-center gap-1.5" aria-hidden="true">
-                <span className="size-2.5 rounded-full bg-soft-pink border border-[#382B52]/20" />
-                <span className="size-2.5 rounded-full bg-butter border border-[#382B52]/20" />
-                <span className="size-2.5 rounded-full bg-sky-blue border border-[#382B52]/20" />
-              </div>
             </div>
           </div>
 
@@ -301,9 +296,9 @@ function HeroSection({ onSelectProject }) {
                       ease: 'easeInOut',
                     }}
                     whileHover={{ scale: 1.02, rotate: 0 }}
-                    className="dark-grad-note relative mt-2 block rounded-2xl border-[1.5px] border-[#382B52]/30 bg-butter-soft/95 py-3 pr-4 pl-10 sm:pl-11 shadow-sticker-sm backdrop-blur-sm transition-all hover:shadow-sticker"
+                    className="dark-grad-note relative mt-3 block rounded-2xl border-[1.5px] border-[#382B52]/30 bg-butter-soft/95 py-3 pr-4 pl-13 sm:pl-14 shadow-sticker-sm backdrop-blur-sm transition-all hover:shadow-sticker"
                   >
-                    <CornerGradCap className="pointer-events-none absolute -top-5 -left-4 size-13 sm:size-14 -rotate-16 drop-shadow-[0_3px_0_rgba(56,43,82,0.25)]" />
+                    <CornerGradCap className="pointer-events-none absolute -top-7 -left-5 size-17 sm:size-19 -rotate-16 drop-shadow-[0_3px_0_rgba(56,43,82,0.25)]" />
                     <div className="space-y-0.5 text-xs">
                       <p className="font-display text-sm font-bold text-deep-purple">
                         Computer Science Undergraduate
